@@ -18,6 +18,1036 @@ export interface StagedSmartCatalogDraft {
   analysis: SmartCatalogAnalysis;
 }
 
+export const PENDING_LUDWIG_METALLIC_GREEN_STAGE: StagedSmartCatalogDraft = {
+  stagedKey: 'ludwig-metallic-green-1990s',
+  suggestedProductId: 'prod-ludwig-metallic-green',
+  suggestedBrandId: 'brand-ludwig',
+  suggestedCategoryId: 'cat-baterias-acusticas',
+  technicalSheet: `IDENTIFICAÇÃO
+- Marca: Ludwig
+- Modelo: Não informado
+- Período: Década de 1990
+- Categoria: Baterias acústicas
+- Subcategoria: Bateria Acústica 5 Peças
+- Construção dos cascos: Basswood
+
+CONFIGURAÇÃO E MEDIDAS
+- Bumbo: 22" (diâmetro)
+- Caixa: 14" x 5"
+- Tom 1: 12" (diâmetro)
+- Tom 2: 13" (diâmetro)
+- Surdo: 16" (diâmetro)
+
+FERRAGENS E COMPONENTES
+- Garras e presilhas: Originais de fábrica
+- Holder e suportes: Originais da marca
+- Canecas: Redondas
+- Pés do bumbo: Retráteis
+- Aros: Metal
+
+ACABAMENTO
+- Tipo: Revestimento especial
+- Cor: Verde
+- Identificação do acabamento: Metallic Green
+
+ORIGINALIDADE E CONSERVAÇÃO
+- Originalidade: Totalmente original
+- Conservação: Boa`,
+  photos: [
+    {
+      url: '/assets/aistudio/Screenshot_20261203-203019_295b0be2.png',
+      componentTag: 'Vista geral do kit',
+      visualNotes:
+        'Imagem principal (foto 1 de 10 enviada na solicitação): vista frontal completa da Ludwig Metallic Green montada no showroom JM Drums ABC, com bumbo (pele Ludwig U.S.A), dois tons, surdo, caixa correspondente e ferragens.',
+      isPrimary: true,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-203025_bcf75543.png',
+      componentTag: 'Vista geral do kit',
+      visualNotes:
+        'Foto 3 de 10: ângulo frontal 3/4 exibindo o conjunto completo em acabamento Metallic Green, pés retráteis do bumbo e estantes.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-203022_4850ab3d.png',
+      componentTag: 'Bumbo',
+      visualNotes:
+        'Foto 2 de 10: plano frontal aproximado do bumbo com pele Ludwig U.S.A, garras originais, holder duplo e tons montados.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-203027_30157d28.png',
+      componentTag: 'Ferragens / Canoas / Aros',
+      visualNotes:
+        'Foto 5 de 10: vista superior aproximada destacando o tom holder original da marca, badges Ludwig nos cascos, canecas e garras do bumbo.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-203034_76939518.png',
+      componentTag: 'Caixa',
+      visualNotes:
+        'Foto 9 de 10: ângulo direito evidenciando a caixa 14" x 5" no mesmo revestimento Metallic Green com badge Ludwig e aros de metal.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+  ],
+  analysis: {
+    name: 'Ludwig Metallic Green — Bateria Acústica 5 Peças',
+    brandName: 'Ludwig',
+    model: 'Não informado',
+    manufacturingPeriod: 'Década de 1990',
+    yearKnown: false,
+    categoryName: 'Baterias acústicas',
+    subcategory: 'Bateria Acústica 5 Peças',
+    condition: 'Vintage',
+    partZone: 'bumbo',
+    shellMaterial: 'Basswood',
+    componentMeasurements: [
+      {
+        component: 'Bumbo',
+        diameter: '22"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada) · Pés retráteis',
+      },
+      {
+        component: 'Caixa',
+        diameter: '14"',
+        depth: '5"',
+        notes: 'Aros de metal · Acabamento Metallic Green correspondente',
+      },
+      {
+        component: 'Tom 1',
+        diameter: '12"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada)',
+      },
+      {
+        component: 'Tom 2',
+        diameter: '13"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada)',
+      },
+      {
+        component: 'Surdo',
+        diameter: '16"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada)',
+      },
+    ],
+    hardwareAndAccessories:
+      'Garras e presilhas: Originais de fábrica · Holder e suportes: Originais da marca · Canecas: Redondas · Pés do bumbo: Retráteis · Aros: Metal.',
+    finishAndColor: 'Revestimento especial (Metallic Green)',
+    color: 'Verde',
+    conservationState: 'Boa',
+    originality: 'Totalmente original',
+    importantNotes: 'Identificação do acabamento: Metallic Green.',
+    usageMarks: 'Conservação boa declarada para instrumento da década de 1990.',
+    isRareOrVintage: true,
+    commercialDescription:
+      'Bateria acústica Ludwig da década de 1990 com cascos em Basswood e revestimento especial na cor verde com identificação de acabamento Metallic Green. Em configuração de 5 peças (bumbo 22", toms 12" e 13", surdo 16" e caixa 14" x 5"), preserva garras, presilhas, holder e suportes originais da marca, canecas redondas, pés de bumbo retráteis e aros de metal, totalmente original e em boa conservação.',
+    specsSummary:
+      'Marca: Ludwig · Modelo: Não informado · Período: Década de 1990 · Categoria: Baterias acústicas · Cascos: Basswood · Medidas: Bumbo 22", Caixa 14" x 5", Tom 1 12", Tom 2 13", Surdo 16" · Ferragens: Garras e presilhas originais de fábrica, holder e suportes originais da marca, canecas redondas, pés retráteis, aros de metal · Acabamento: Revestimento especial Verde (Metallic Green) · Originalidade: Totalmente original · Conservação: Boa.',
+    suggestedStockQty: 1,
+    imageAnalyses: [
+      {
+        index: 0,
+        componentTag: 'Vista geral do kit',
+        visualNotes: 'Vista frontal completa da Ludwig Metallic Green (foto 1 de 10, principal).',
+        recommendedPrimary: true,
+      },
+      {
+        index: 1,
+        componentTag: 'Vista geral do kit',
+        visualNotes: 'Ângulo frontal 3/4 com visão ampla do kit e estantes (foto 3 de 10).',
+        recommendedPrimary: false,
+      },
+      {
+        index: 2,
+        componentTag: 'Bumbo',
+        visualNotes: 'Plano frontal aproximado do bumbo e pele Ludwig U.S.A (foto 2 de 10).',
+        recommendedPrimary: false,
+      },
+      {
+        index: 3,
+        componentTag: 'Ferragens / Canoas / Aros',
+        visualNotes: 'Detalhe superior do tom holder, badges Ludwig e garras (foto 5 de 10).',
+        recommendedPrimary: false,
+      },
+      {
+        index: 4,
+        componentTag: 'Caixa',
+        visualNotes: 'Detalhe lateral direito com caixa 14" x 5" Metallic Green (foto 9 de 10).',
+        recommendedPrimary: false,
+      },
+    ],
+    missingFields: [
+      {
+        field: 'Modelo',
+        reason: 'Informado explicitamente como "Não informado" pelo administrador.',
+      },
+      {
+        field: 'Profundidade de bumbo, tons e surdo',
+        reason: 'Apenas os diâmetros (22", 12", 13" e 16") foram informados; mantidos sem estimativa.',
+      },
+      {
+        field: 'Preço de venda (R$)',
+        reason: 'Valor editável em aberto ("Valor sob consulta") até definição administrativa.',
+      },
+    ],
+    divergences: [],
+    fieldProvenance: {
+      name: {
+        source: 'ficha_tecnica',
+        note: 'Nome estruturado preservando a nomenclatura Metallic Green sem inventar modelo ou linha.',
+      },
+      brandName: {
+        source: 'cruzado',
+        note: 'Marca Ludwig confirmada na ficha técnica, nos badges dos cascos e na pele frontal.',
+      },
+      model: {
+        source: 'nao_informado',
+        note: 'Modelo explicitamente não informado.',
+      },
+      manufacturingPeriod: {
+        source: 'ficha_tecnica',
+        note: 'Década de 1990 informada na ficha técnica.',
+      },
+      categoryName: {
+        source: 'ficha_tecnica',
+        note: 'Baterias acústicas.',
+      },
+      shellMaterial: {
+        source: 'ficha_tecnica',
+        note: 'Basswood informado na ficha técnica.',
+      },
+      componentMeasurements: {
+        source: 'ficha_tecnica',
+        note: 'Diâmetros 22", 12", 13", 16" e caixa 14" x 5" preservados sem estimar profundidades ausentes.',
+      },
+      hardwareAndAccessories: {
+        source: 'cruzado',
+        note: 'Garras/presilhas originais de fábrica, holder e suportes da marca, canecas redondas, pés retráteis e aros de metal.',
+      },
+      finishAndColor: {
+        source: 'cruzado',
+        note: 'Revestimento especial na cor Verde identificado como Metallic Green, compatível com as fotos.',
+      },
+      originality: {
+        source: 'ficha_tecnica',
+        note: 'Totalmente original conforme ficha técnica.',
+      },
+      condition: {
+        source: 'ficha_tecnica',
+        note: 'Conservação boa informada na ficha técnica.',
+      },
+      usageMarks: {
+        source: 'ficha_tecnica',
+        note: 'Conservação boa.',
+      },
+      commercialDescription: {
+        source: 'ficha_tecnica',
+        note: 'Descrição comercial curta baseada exclusivamente nos dados documentados.',
+      },
+    },
+  },
+};
+
+export const PENDING_GOPE_VINTAGE_1970_STAGE: StagedSmartCatalogDraft = {
+  stagedKey: 'gope-vintage-1970-amarelo',
+  suggestedProductId: 'prod-gope-vintage-1970-amarelo',
+  suggestedBrandId: 'brand-gope',
+  suggestedCategoryId: 'cat-baterias-acusticas',
+  technicalSheet: `IDENTIFICAÇÃO
+- Marca: Gope
+- Modelo: Não informado
+- Período: Década de 1970
+- Categoria: Bateria acústica vintage
+- Subcategoria: Baterias acústicas · 5 Peças
+- Construção dos cascos: Mogno
+
+CONFIGURAÇÃO E MEDIDAS
+- Bumbo: 22" (diâmetro)
+- Caixa: 14" x 5,5"
+- Tom 1: 12" (diâmetro)
+- Tom 2: 13" (diâmetro)
+- Surdo: 16" (diâmetro)
+
+FERRAGENS E COMPONENTES
+- Garras e presilhas: Originais de fábrica
+- Holder e suportes: Originais da marca
+- Canecas: Redondas
+- Pés do bumbo: Saída lateral reta
+- Aros: Vintage
+
+ACABAMENTO
+- Tipo: Revestimento especial
+- Cor: Amarelo
+
+ORIGINALIDADE E CONSERVAÇÃO
+- Originalidade: Totalmente original
+- Conservação: Regular`,
+  photos: [
+    {
+      url: '/assets/aistudio/Screenshot_20261203-202030_c3f58d28.png',
+      componentTag: 'Vista geral do kit',
+      visualNotes:
+        'Imagem principal (foto 2 de 8 enviada na solicitação): vista frontal ampla da Gope vintage em revestimento especial amarelo no showroom JM Drums ABC.',
+      isPrimary: true,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-202037_1eb21302.png',
+      componentTag: 'Vista geral do kit',
+      visualNotes:
+        'Foto 5 de 8: ângulo frontal esquerdo exibindo bumbo com pele GOPE, pés de saída lateral reta, dois tons, surdo, caixa metálica e máquina de chimbal.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-202040_70eeadd5.png',
+      componentTag: 'Vista geral do kit',
+      visualNotes:
+        'Foto 7 de 8: ângulo frontal direito destacando o conjunto completo, garras originais e aros vintage.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-202033_b1ed3407.png',
+      componentTag: 'Tons / Surdos',
+      visualNotes:
+        'Foto 3 de 8: ângulo superior direito destacando os tons montados no holder original, caixa metálica e revestimento especial amarelo.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-202034_d15a6029.png',
+      componentTag: 'Vista geral do kit',
+      visualNotes:
+        'Foto 4 de 8: vista superior 3/4 mostrando surdo, tons, braços do holder e garras originais do bumbo.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-202039_1f01c163.png',
+      componentTag: 'Ferragens / Canoas / Aros',
+      visualNotes:
+        'Foto 6 de 8: detalhe aproximado dos cascos em revestimento especial amarelo, ferragens originais, aros vintage e caixa.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-202042_ad015c2b.png',
+      componentTag: 'Bumbo',
+      visualNotes:
+        'Foto 8 de 8: aproximação da base do holder duplo no bumbo, garras, presilhas originais e canecas.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+  ],
+  analysis: {
+    name: 'Gope Vintage 1970 — Bateria Acústica 5 Peças (Amarelo)',
+    brandName: 'Gope',
+    model: 'Não informado',
+    manufacturingPeriod: 'Década de 1970',
+    yearKnown: false,
+    categoryName: 'Baterias acústicas',
+    subcategory: 'Bateria acústica vintage · 5 Peças',
+    condition: 'Vintage',
+    partZone: 'bumbo',
+    shellMaterial: 'Mogno',
+    componentMeasurements: [
+      {
+        component: 'Bumbo',
+        diameter: '22"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada) · Pés saída lateral reta',
+      },
+      {
+        component: 'Caixa',
+        diameter: '14"',
+        depth: '5,5"',
+        notes: 'Aros vintage',
+      },
+      {
+        component: 'Tom 1',
+        diameter: '12"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada)',
+      },
+      {
+        component: 'Tom 2',
+        diameter: '13"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada)',
+      },
+      {
+        component: 'Surdo',
+        diameter: '16"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada)',
+      },
+    ],
+    hardwareAndAccessories:
+      'Garras e presilhas: Originais de fábrica · Holder e suportes: Originais da marca · Canecas: Redondas · Pés do bumbo: Saída lateral reta · Aros: Vintage.',
+    finishAndColor: 'Revestimento especial',
+    color: 'Amarelo',
+    conservationState: 'Regular',
+    originality: 'Totalmente original',
+    importantNotes:
+      'Conservação regular declarada na ficha técnica (sem atenuações). Conferência visual opcional: nas fotografias anexadas, as canecas apresentam desenho clássico estriado/afilado de época e os cascos exibem selos JM Drums ABC, mantendo integralmente os dados documentados para Gope Vintage (Década de 1970).',
+    usageMarks:
+      'Conservação: Regular. Instrumento vintage da década de 1970 com sinais normais do tempo e uso preservados de forma transparente.',
+    isRareOrVintage: true,
+    commercialDescription:
+      'Bateria acústica vintage Gope da década de 1970, construída em cascos de mogno com revestimento especial na cor amarela. Configuração de 5 peças (bumbo 22", toms 12" e 13", surdo 16" e caixa 14" x 5,5") totalmente original, equipada com garras, presilhas, holder e suportes originais da marca, canecas redondas, pés de bumbo com saída lateral reta e aros vintage, em estado de conservação regular.',
+    specsSummary:
+      'Marca: Gope · Modelo: Não informado · Período: Década de 1970 · Categoria: Bateria acústica vintage (Baterias acústicas) · Cascos: Mogno · Medidas: Bumbo 22", Caixa 14" x 5,5", Tom 1 12", Tom 2 13", Surdo 16" · Ferragens: Garras e presilhas originais de fábrica, holder e suportes originais da marca, canecas redondas, pés saída lateral reta, aros vintage · Acabamento: Revestimento especial Amarelo · Originalidade: Totalmente original · Conservação: Regular.',
+    suggestedStockQty: 1,
+    imageAnalyses: [
+      {
+        index: 0,
+        componentTag: 'Vista geral do kit',
+        visualNotes: 'Vista frontal ampla enviada na solicitação (foto 2 de 8, principal).',
+        recommendedPrimary: true,
+      },
+      {
+        index: 1,
+        componentTag: 'Vista geral do kit',
+        visualNotes: 'Ângulo frontal esquerdo com pele GOPE e caixa metálica (foto 5 de 8).',
+        recommendedPrimary: false,
+      },
+      {
+        index: 2,
+        componentTag: 'Vista geral do kit',
+        visualNotes: 'Ângulo frontal direito com kit completo montado (foto 7 de 8).',
+        recommendedPrimary: false,
+      },
+      {
+        index: 3,
+        componentTag: 'Tons / Surdos',
+        visualNotes: 'Ângulo superior direito destacando tons e revestimento amarelo (foto 3 de 8).',
+        recommendedPrimary: false,
+      },
+      {
+        index: 4,
+        componentTag: 'Vista geral do kit',
+        visualNotes: 'Vista superior 3/4 com surdo, tons e ferragens (foto 4 de 8).',
+        recommendedPrimary: false,
+      },
+      {
+        index: 5,
+        componentTag: 'Ferragens / Canoas / Aros',
+        visualNotes: 'Detalhe de acabamento, canecas e aros vintage (foto 6 de 8).',
+        recommendedPrimary: false,
+      },
+      {
+        index: 6,
+        componentTag: 'Bumbo',
+        visualNotes: 'Aproximação da base do holder duplo e garras no bumbo (foto 8 de 8).',
+        recommendedPrimary: false,
+      },
+    ],
+    missingFields: [
+      {
+        field: 'Modelo',
+        reason: 'Informado explicitamente como "Não informado" pelo administrador.',
+      },
+      {
+        field: 'Profundidade de bumbo, tons e surdo',
+        reason: 'Apenas os diâmetros (22", 12", 13" e 16") foram informados; mantidos sem estimativa.',
+      },
+      {
+        field: 'Preço de venda (R$)',
+        reason: 'Valor editável em aberto ("Valor sob consulta") até definição administrativa.',
+      },
+    ],
+    divergences: [
+      {
+        field: 'Perfil visual das canecas e selos nos cascos',
+        sheetValue: 'Canecas: Redondas · Totalmente original',
+        visualObservation:
+          'As fotos em detalhe mostram canecas clássicas de perfil estriado/afilado e selos JM Drums ABC aplicados nos tambores.',
+        severity: 'media',
+        note: 'Ficha técnica original mantida integralmente conforme informado pelo administrador.',
+      },
+    ],
+    fieldProvenance: {
+      name: {
+        source: 'ficha_tecnica',
+        note: 'Nome estruturado sem inventar modelo ou linha de fabricação.',
+      },
+      brandName: {
+        source: 'ficha_tecnica',
+        note: 'Gope confirmada na ficha técnica e na pele frontal do bumbo.',
+      },
+      model: {
+        source: 'nao_informado',
+        note: 'Modelo explicitamente não informado.',
+      },
+      manufacturingPeriod: {
+        source: 'ficha_tecnica',
+        note: 'Década de 1970 informada na ficha técnica.',
+      },
+      categoryName: {
+        source: 'ficha_tecnica',
+        note: 'Categoria Bateria acústica vintage vinculada em Baterias acústicas.',
+      },
+      shellMaterial: {
+        source: 'ficha_tecnica',
+        note: 'Mogno informado na ficha técnica.',
+      },
+      componentMeasurements: {
+        source: 'ficha_tecnica',
+        note: 'Diâmetros 22", 12", 13", 16" e caixa 14" x 5,5" preservados exatamente sem estimar profundidades ausentes.',
+      },
+      hardwareAndAccessories: {
+        source: 'ficha_tecnica',
+        note: 'Garras e presilhas originais, holder/suportes da marca, canecas redondas, pés saída lateral reta e aros vintage.',
+      },
+      finishAndColor: {
+        source: 'cruzado',
+        note: 'Revestimento especial Amarelo confirmado nas 7 fotografias anexadas.',
+      },
+      originality: {
+        source: 'ficha_tecnica',
+        note: 'Totalmente original conforme ficha técnica.',
+      },
+      condition: {
+        source: 'ficha_tecnica',
+        note: 'Conservação regular declarada sem atenuações.',
+      },
+      usageMarks: {
+        source: 'ficha_tecnica',
+        note: 'Conservação regular exibida diretamente.',
+      },
+      commercialDescription: {
+        source: 'ficha_tecnica',
+        note: 'Descrição curta e objetiva baseada exclusivamente nos dados documentados.',
+      },
+    },
+  },
+};
+
+export const PENDING_MAPEX_VINTAGE_STAGE: StagedSmartCatalogDraft = {
+  stagedKey: 'mapex-vintage-verde-1990s',
+  suggestedProductId: 'prod-mapex-vintage-verde',
+  suggestedBrandId: 'brand-mapex',
+  suggestedCategoryId: 'cat-baterias-acusticas',
+  technicalSheet: `IDENTIFICAÇÃO
+- Marca: Mapex
+- Modelo: Não informado
+- Período: Década de 1990
+- Categoria: Baterias acústicas
+- Subcategoria: Bateria Acústica 5 Peças
+- Construção dos cascos: Basswood
+
+CONFIGURAÇÃO E MEDIDAS
+- Bumbo: 22" (diâmetro)
+- Caixa: 14" x 5,5"
+- Tom 1: 12" (diâmetro)
+- Tom 2: 13" (diâmetro)
+- Surdo: 16" (diâmetro)
+
+FERRAGENS E COMPONENTES
+- Garras e presilhas: Originais de fábrica
+- Holder e suportes: Originais da marca Mapex
+- Canecas: Retangulares
+- Pés do bumbo: Retráteis
+- Aros: Metal
+
+ACABAMENTO
+- Tipo: Laqueado
+- Cor: Verde
+
+ORIGINALIDADE E CONSERVAÇÃO
+- Originalidade: Totalmente original
+- Conservação: Muito boa`,
+  photos: [
+    {
+      url: '/assets/aistudio/Screenshot_20261203-200138_bdd422de.png',
+      componentTag: 'Vista geral do kit',
+      visualNotes:
+        'Imagem principal (foto 1 de 6 enviada na solicitação): vista frontal ampla do conjunto completo montado no showroom JM Drums ABC.',
+      isPrimary: true,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-200140_c3f115dc.png',
+      componentTag: 'Ferragens / Canoas / Aros',
+      visualNotes:
+        'Foto 2 de 6: detalhe aproximado do tom holder duplo, tambores montados, garras do bumbo e etiqueta da loja.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-200142_4bf001c1.png',
+      componentTag: 'Tons / Surdos',
+      visualNotes:
+        'Foto 3 de 6: ângulo frontal esquerdo destacando o surdo de chão, tons, estante de prato e pés do bumbo.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-200145_b40d90c1.png',
+      componentTag: 'Caixa',
+      visualNotes:
+        'Foto 4 de 6: ângulo frontal direito evidenciando a caixa montada na estante, bumbo e tons superiores.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-200148_6a7ae73d.png',
+      componentTag: 'Vista geral do kit',
+      visualNotes:
+        'Foto 5 de 6: vista superior frontal dos tons, surdo, bumbo e sistema de montagem no showroom.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-200149_92ab743e.png',
+      componentTag: 'Bumbo',
+      visualNotes:
+        'Foto 6 de 6: plano frontal aproximado do bumbo, garras/presilhas, pés de apoio e base do holder.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+  ],
+  analysis: {
+    name: 'Mapex Vintage — Bateria Acústica 5 Peças (Laqueado Verde)',
+    brandName: 'Mapex',
+    model: 'Não informado',
+    manufacturingPeriod: 'Década de 1990',
+    yearKnown: false,
+    categoryName: 'Baterias acústicas',
+    subcategory: 'Bateria Acústica 5 Peças',
+    condition: 'Vintage',
+    partZone: 'bumbo',
+    shellMaterial: 'Basswood',
+    componentMeasurements: [
+      {
+        component: 'Bumbo',
+        diameter: '22"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada) · Pés retráteis',
+      },
+      {
+        component: 'Caixa',
+        diameter: '14"',
+        depth: '5,5"',
+        notes: 'Aros de metal',
+      },
+      {
+        component: 'Tom 1',
+        diameter: '12"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada)',
+      },
+      {
+        component: 'Tom 2',
+        diameter: '13"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada)',
+      },
+      {
+        component: 'Surdo',
+        diameter: '16"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada)',
+      },
+    ],
+    hardwareAndAccessories:
+      'Garras e presilhas: Originais de fábrica · Holder e suportes: Originais da marca Mapex · Canecas: Retangulares · Pés do bumbo: Retráteis · Aros: Metal.',
+    finishAndColor: 'Laqueado',
+    color: 'Verde',
+    conservationState: 'Muito boa',
+    originality: 'Totalmente original',
+    importantNotes:
+      'Conferência visual pendente: as 6 fotografias anexadas exibem identificação visual da marca "Primor Drums" na pele frontal do bumbo e nos badges, com acabamento preto; a ficha técnica da Mapex (Década de 1990, Basswood, Laqueado Verde) foi mantida fielmente conforme os dados fornecidos até validação ou troca das fotos pelo administrador.',
+    usageMarks:
+      'Conservação muito boa declarada para instrumento vintage da década de 1990.',
+    isRareOrVintage: true,
+    commercialDescription:
+      'Bateria acústica vintage Mapex da década de 1990, com cascos em Basswood e acabamento laqueado na cor verde. Em configuração clássica de 5 peças (bumbo 22", toms 12" e 13", surdo 16" e caixa 14" x 5,5"), mantém garras, presilhas, holder e suportes originais da marca Mapex, canecas retangulares, pés de bumbo retráteis e aros de metal, totalmente original e em conservação muito boa.',
+    specsSummary:
+      'Marca: Mapex · Modelo: Não informado · Período: Década de 1990 · Categoria: Baterias acústicas · Cascos: Basswood · Medidas: Bumbo 22", Caixa 14" x 5,5", Tom 1 12", Tom 2 13", Surdo 16" · Ferragens: Garras e presilhas originais de fábrica, holder e suportes originais da marca Mapex, canecas retangulares, pés do bumbo retráteis, aros de metal · Acabamento: Laqueado Verde · Originalidade: Totalmente original · Conservação: Muito boa.',
+    suggestedStockQty: 1,
+    imageAnalyses: [
+      {
+        index: 0,
+        componentTag: 'Vista geral do kit',
+        visualNotes: 'Vista frontal ampla enviada na solicitação (foto 1 de 6, principal).',
+        recommendedPrimary: true,
+      },
+      {
+        index: 1,
+        componentTag: 'Ferragens / Canoas / Aros',
+        visualNotes: 'Detalhe do tom holder duplo, tambores e garras do bumbo (foto 2 de 6).',
+        recommendedPrimary: false,
+      },
+      {
+        index: 2,
+        componentTag: 'Tons / Surdos',
+        visualNotes: 'Ângulo frontal esquerdo destacando surdo, tons e ferragens (foto 3 de 6).',
+        recommendedPrimary: false,
+      },
+      {
+        index: 3,
+        componentTag: 'Caixa',
+        visualNotes: 'Ângulo frontal direito com caixa na estante e bumbo (foto 4 de 6).',
+        recommendedPrimary: false,
+      },
+      {
+        index: 4,
+        componentTag: 'Vista geral do kit',
+        visualNotes: 'Vista superior frontal dos tambores montados (foto 5 de 6).',
+        recommendedPrimary: false,
+      },
+      {
+        index: 5,
+        componentTag: 'Bumbo',
+        visualNotes: 'Plano frontal do bumbo, garras/presilhas e pés (foto 6 de 6).',
+        recommendedPrimary: false,
+      },
+    ],
+    missingFields: [
+      {
+        field: 'Modelo',
+        reason: 'Informado explicitamente como "Não informado" pelo administrador.',
+      },
+      {
+        field: 'Profundidade de bumbo, tons e surdo',
+        reason: 'Apenas os diâmetros (22", 12", 13" e 16") foram informados; mantidos sem estimativa.',
+      },
+      {
+        field: 'Preço de venda (R$)',
+        reason: 'Valor editável em aberto ("Valor sob consulta") até definição administrativa.',
+      },
+    ],
+    divergences: [
+      {
+        field: 'Identificação visual nas fotografias',
+        sheetValue: 'Mapex (Década de 1990, Laqueado Verde)',
+        visualObservation:
+          'As 6 fotografias anexadas exibem pele frontal do bumbo e badges identificados como "Primor Drums" em acabamento escuro/preto.',
+        severity: 'alta',
+        note: 'Ficha técnica da Mapex preservada integralmente sem invenção de modelo ou profundidades; recomenda-se conferir ou substituir as fotografias no painel administrativo.',
+      },
+    ],
+    fieldProvenance: {
+      name: {
+        source: 'ficha_tecnica',
+        note: 'Nome estruturado sem inventar modelo ou linha, conforme ficha técnica.',
+      },
+      brandName: {
+        source: 'ficha_tecnica',
+        note: 'Marca Mapex informada pelo administrador.',
+      },
+      model: {
+        source: 'nao_informado',
+        note: 'Modelo explicitamente não informado.',
+      },
+      manufacturingPeriod: {
+        source: 'ficha_tecnica',
+        note: 'Década de 1990 informada na ficha técnica.',
+      },
+      categoryName: {
+        source: 'ficha_tecnica',
+        note: 'Baterias acústicas.',
+      },
+      shellMaterial: {
+        source: 'ficha_tecnica',
+        note: 'Basswood informado na ficha técnica.',
+      },
+      componentMeasurements: {
+        source: 'ficha_tecnica',
+        note: 'Diâmetros preservados sem estimativa de profundidades não informadas; caixa 14" x 5,5".',
+      },
+      hardwareAndAccessories: {
+        source: 'ficha_tecnica',
+        note: 'Garras e presilhas originais de fábrica, holder/suportes Mapex, canecas retangulares, pés retráteis e aros de metal.',
+      },
+      finishAndColor: {
+        source: 'ficha_tecnica',
+        note: 'Laqueado na cor Verde conforme ficha técnica.',
+      },
+      originality: {
+        source: 'ficha_tecnica',
+        note: 'Totalmente original.',
+      },
+      condition: {
+        source: 'ficha_tecnica',
+        note: 'Conservação muito boa para instrumento da década de 1990.',
+      },
+      usageMarks: {
+        source: 'ficha_tecnica',
+        note: 'Conservação muito boa.',
+      },
+      commercialDescription: {
+        source: 'ficha_tecnica',
+        note: 'Redigida exclusivamente com os dados documentados na ficha técnica.',
+      },
+    },
+  },
+};
+
+export const PENDING_PRIMOR_DRUMS_STAGE: StagedSmartCatalogDraft = {
+  stagedKey: 'primor-drums-vintage-preto-1980s',
+  suggestedProductId: 'prod-primor-drums-vintage-preto',
+  suggestedBrandId: 'brand-primor-drums',
+  suggestedCategoryId: 'cat-baterias-acusticas',
+  technicalSheet: `IDENTIFICAÇÃO
+- Marca: Primor Drums
+- Modelo: Não informado
+- Período: Década de 1980
+- Categoria: Baterias acústicas
+- Subcategoria: Bateria Acústica Vintage 5 Peças
+- Construção dos cascos: Mogno nacional
+
+CONFIGURAÇÃO E MEDIDAS
+- Bumbo: 22" (diâmetro)
+- Caixa: 14" x 5,5"
+- Tom 1: 12" (diâmetro)
+- Tom 2: 13" (diâmetro)
+- Surdo: 16" (diâmetro)
+
+FERRAGENS E COMPONENTES
+- Garras e presilhas: Originais de fábrica
+- Holder e suportes: Originais da marca
+- Canecas: Redondas
+- Pés do bumbo: Saída lateral reta
+- Aros: Metal
+
+ACABAMENTO
+- Tipo: Celuloide
+- Cor: Preto
+
+ORIGINALIDADE E CONSERVAÇÃO
+- Originalidade: Parcialmente original
+- Conservação: Muito boa`,
+  photos: [
+    {
+      url: '/assets/aistudio/Screenshot_20261203-194829_320e0aef.png',
+      componentTag: 'Vista geral do kit',
+      visualNotes:
+        'Imagem principal (foto 1 de 8 enviada na solicitação): vista frontal ampla do conjunto no showroom JM Drums ABC.',
+      isPrimary: true,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-194832_cac6f888.png',
+      componentTag: 'Vista geral do kit',
+      visualNotes:
+        'Foto 2 de 8: ângulo frontal direito exibindo bumbo, toms, caixa metálica e estante no showroom.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-194834_010a0396.png',
+      componentTag: 'Vista geral do kit',
+      visualNotes:
+        'Foto 3 de 8: vista frontal esquerda destacando bumbo, tambores superiores, surdo e ferragens.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-194836_ea5d435a.png',
+      componentTag: 'Caixa',
+      visualNotes:
+        'Foto 5 de 8: ângulo direito evidenciando a caixa metálica e o posicionamento dos tambores.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-194839_32115927.png',
+      componentTag: 'Tons / Surdos',
+      visualNotes:
+        'Foto 6 de 8: vista superior frontal dos tambores, garras do bumbo e aros de metal.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+    {
+      url: '/assets/aistudio/Screenshot_20261203-194844_63f8724e.png',
+      componentTag: 'Bumbo',
+      visualNotes:
+        'Foto 7 de 8: plano frontal aproximado do bumbo, garras/presilhas e tambores montados.',
+      isPrimary: false,
+      resolutionLabel: '1080×2400px (Original)',
+    },
+  ],
+  analysis: {
+    name: 'Primor Drums Vintage — Bateria Acústica 5 Peças (Celuloide Preto)',
+    brandName: 'Primor Drums',
+    model: 'Não informado',
+    manufacturingPeriod: 'Década de 1980',
+    yearKnown: false,
+    categoryName: 'Baterias acústicas',
+    subcategory: 'Bateria Acústica Vintage 5 Peças',
+    condition: 'Vintage',
+    partZone: 'bumbo',
+    shellMaterial: 'Mogno nacional',
+    componentMeasurements: [
+      {
+        component: 'Bumbo',
+        diameter: '22"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada) · Pés saída lateral reta',
+      },
+      {
+        component: 'Caixa',
+        diameter: '14"',
+        depth: '5,5"',
+        notes: 'Aros de metal',
+      },
+      {
+        component: 'Tom 1',
+        diameter: '12"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada)',
+      },
+      {
+        component: 'Tom 2',
+        diameter: '13"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada)',
+      },
+      {
+        component: 'Surdo',
+        diameter: '16"',
+        depth: '',
+        notes: 'Diâmetro informado (profundidade não especificada)',
+      },
+    ],
+    hardwareAndAccessories:
+      'Garras e presilhas: Originais de fábrica · Holder e suportes: Originais da marca · Canecas: Redondas · Pés do bumbo: Saída lateral reta · Aros: Metal.',
+    finishAndColor: 'Celuloide',
+    color: 'Preto',
+    conservationState: 'Muito boa',
+    originality: 'Parcialmente original',
+    importantNotes:
+      'Conferência visual pendente: as fotografias anexadas exibem identificação visual da marca "Adah" nos cascos e pele de resposta; ficha técnica mantida fielmente conforme dados da Primor Drums (Década de 1980) até substituição ou confirmação das fotos pelo administrador.',
+    usageMarks:
+      'Conservação muito boa declarada para instrumento vintage da década de 1980.',
+    isRareOrVintage: true,
+    commercialDescription:
+      'Bateria acústica vintage Primor Drums da década de 1980, construída com cascos em mogno nacional e acabamento clássico em celuloide preto. Em configuração tradicional de 5 peças (bumbo 22", toms 12" e 13", surdo 16" e caixa 14" x 5,5"), preserva garras, presilhas, holder e suportes originais de fábrica, canecas redondas, aros de metal e pés de bumbo com saída lateral reta, em conservação muito boa.',
+    specsSummary:
+      'Marca: Primor Drums · Modelo: Não informado · Período: Década de 1980 · Categoria: Baterias acústicas · Cascos: Mogno nacional · Medidas: Bumbo 22", Caixa 14" x 5,5", Tom 1 12", Tom 2 13", Surdo 16" · Ferragens: Garras/presilhas e holder originais, canecas redondas, pés saída lateral reta, aros de metal · Acabamento: Celuloide Preto · Originalidade: Parcialmente original · Conservação: Muito boa.',
+    suggestedStockQty: 1,
+    imageAnalyses: [
+      {
+        index: 0,
+        componentTag: 'Vista geral do kit',
+        visualNotes: 'Vista frontal ampla enviada na solicitação (imagem principal).',
+        recommendedPrimary: true,
+      },
+      {
+        index: 1,
+        componentTag: 'Vista geral do kit',
+        visualNotes: 'Ângulo frontal direito com caixa e tambores.',
+        recommendedPrimary: false,
+      },
+      {
+        index: 2,
+        componentTag: 'Vista geral do kit',
+        visualNotes: 'Ângulo frontal esquerdo com bumbo e surdo.',
+        recommendedPrimary: false,
+      },
+      {
+        index: 3,
+        componentTag: 'Caixa',
+        visualNotes: 'Detalhe lateral direito com caixa metálica.',
+        recommendedPrimary: false,
+      },
+      {
+        index: 4,
+        componentTag: 'Tons / Surdos',
+        visualNotes: 'Vista superior dos tambores montados e ferragens.',
+        recommendedPrimary: false,
+      },
+      {
+        index: 5,
+        componentTag: 'Bumbo',
+        visualNotes: 'Plano frontal do bumbo e garras/presilhas.',
+        recommendedPrimary: false,
+      },
+    ],
+    missingFields: [
+      {
+        field: 'Modelo',
+        reason: 'Informado explicitamente como "Não informado" pelo administrador.',
+      },
+      {
+        field: 'Profundidade de bumbo, tons e surdo',
+        reason: 'Apenas os diâmetros (22", 12", 13" e 16") foram informados; mantidos sem estimativa.',
+      },
+      {
+        field: 'Preço de venda (R$)',
+        reason: 'Valor editável em aberto ("Valor sob consulta") até definição administrativa.',
+      },
+    ],
+    divergences: [
+      {
+        field: 'Identificação visual nas fotografias',
+        sheetValue: 'Primor Drums (Década de 1980, Celuloide Preto)',
+        visualObservation:
+          'As 6 fotografias enviadas mostram badges e pele frontal com marca "Adah" e acabamento escurecido amadeirado.',
+        severity: 'alta',
+        note: 'Ficha técnica da Primor Drums preservada integralmente; recomenda-se conferir se as fotos anexadas pertencem a este lote ou devem ser atualizadas no painel administrativo.',
+      },
+    ],
+    fieldProvenance: {
+      name: {
+        source: 'ficha_tecnica',
+        note: 'Nome estruturado sem inventar modelo, conforme ficha técnica.',
+      },
+      brandName: {
+        source: 'ficha_tecnica',
+        note: 'Marca Primor Drums informada pelo administrador.',
+      },
+      model: {
+        source: 'nao_informado',
+        note: 'Modelo explicitamente não informado.',
+      },
+      manufacturingPeriod: {
+        source: 'ficha_tecnica',
+        note: 'Década de 1980 informada na ficha técnica.',
+      },
+      categoryName: {
+        source: 'ficha_tecnica',
+        note: 'Baterias acústicas.',
+      },
+      shellMaterial: {
+        source: 'ficha_tecnica',
+        note: 'Mogno nacional informado na ficha técnica.',
+      },
+      componentMeasurements: {
+        source: 'ficha_tecnica',
+        note: 'Diâmetros 22", 12", 13", 16" e caixa 14" x 5,5" preservados sem completar profundidades ausentes.',
+      },
+      hardwareAndAccessories: {
+        source: 'ficha_tecnica',
+        note: 'Ferragens originais, canecas redondas, pés saída lateral reta e aros de metal.',
+      },
+      finishAndColor: {
+        source: 'ficha_tecnica',
+        note: 'Celuloide Preto informado pelo administrador.',
+      },
+      originality: {
+        source: 'ficha_tecnica',
+        note: 'Parcialmente original.',
+      },
+      condition: {
+        source: 'ficha_tecnica',
+        note: 'Instrumento vintage da década de 1980 em conservação muito boa.',
+      },
+    },
+  },
+};
+
 export const PENDING_GOPE_VINTAGE_STAGE: StagedSmartCatalogDraft = {
   stagedKey: 'gope-vintage-estilo-ludwig-1970s',
   suggestedProductId: 'prod-gope-vintage-estilo-ludwig',
@@ -766,6 +1796,10 @@ FERRAGENS E COMPONENTES
 };
 
 export const STAGED_CATALOG_PRODUCTS: StagedSmartCatalogDraft[] = [
+  PENDING_LUDWIG_METALLIC_GREEN_STAGE,
+  PENDING_GOPE_VINTAGE_1970_STAGE,
+  PENDING_MAPEX_VINTAGE_STAGE,
+  PENDING_PRIMOR_DRUMS_STAGE,
   PENDING_GOPE_VINTAGE_STAGE,
   PENDING_PEARL_VISION_STAGE,
   PENDING_ODERY_INROCK_STAGE,

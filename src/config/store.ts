@@ -186,6 +186,8 @@ export const INITIAL_BRANDS = [
   { id: 'brand-pearl', name: 'Pearl', slug: 'pearl', origin: 'Japão' },
   { id: 'brand-odery', name: 'Odery', slug: 'odery', origin: 'Brasil' },
   { id: 'brand-gope', name: 'Gope', slug: 'gope', origin: 'Brasil' },
+  { id: 'brand-ludwig', name: 'Ludwig', slug: 'ludwig', origin: 'EUA' },
+  { id: 'brand-primor-drums', name: 'Primor Drums', slug: 'primor-drums', origin: 'Brasil (Vintage)' },
   { id: 'brand-tama', name: 'Tama', slug: 'tama', origin: 'Japão' },
   { id: 'brand-mapex', name: 'Mapex', slug: 'mapex', origin: 'Taiwan' },
   { id: 'brand-pinguim', name: 'Pinguim', slug: 'pinguim', origin: 'Brasil (Vintage)' },
