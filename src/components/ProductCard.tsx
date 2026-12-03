@@ -29,7 +29,9 @@ export function ProductCard({
             src={product.imageUrls[0]}
             alt={product.name}
             fallbackTitle={product.name}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
+              product.imageUrls[0]?.includes('Screenshot_') ? 'object-[50%_45%]' : ''
+            }`}
           />
         </Link>
 
@@ -76,9 +78,22 @@ export function ProductCard({
         <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between gap-3">
           <div className="tabular-nums">
             {product.showPrice && product.price > 0 ? (
-              <span className="text-sm font-semibold text-white font-mono">
-                {formatCurrencyBRL(product.price)}
-              </span>
+              product.promotionalPrice &&
+              product.promotionalPrice > 0 &&
+              product.promotionalPrice < product.price ? (
+                <div className="flex items-baseline gap-2">
+                  <span className="text-sm font-semibold text-white font-mono">
+                    {formatCurrencyBRL(product.promotionalPrice)}
+                  </span>
+                  <span className="text-[11px] text-zinc-500 line-through font-mono">
+                    {formatCurrencyBRL(product.price)}
+                  </span>
+                </div>
+              ) : (
+                <span className="text-sm font-semibold text-white font-mono">
+                  {formatCurrencyBRL(product.price)}
+                </span>
+              )
             ) : (
               <span className="text-xs font-medium text-zinc-400">Valor sob consulta</span>
             )}
@@ -86,10 +101,18 @@ export function ProductCard({
 
           <span
             className={`text-xs font-medium whitespace-nowrap ${
-              product.available ? 'text-emerald-400' : 'text-zinc-500'
+              product.commercialStatus === 'Reservado'
+                ? 'text-amber-400'
+                : product.commercialStatus === 'Vendido' || !product.available
+                  ? 'text-zinc-500'
+                  : 'text-emerald-400'
             }`}
           >
-            {product.available ? 'Disponível' : 'Indisponível'}
+            {product.commercialStatus
+              ? product.commercialStatus
+              : product.available
+                ? 'Disponível'
+                : 'Indisponível'}
           </span>
         </div>
       </div>

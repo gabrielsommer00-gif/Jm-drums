@@ -21,6 +21,10 @@ import {
 import { db } from '@/src/lib/firebase';
 import { handleFirestoreError, OperationType } from '@/src/lib/firestoreError';
 import {
+  REAL_SHOWROOM_PRODUCTS,
+  STAGED_CATALOG_PRODUCTS,
+} from '@/src/services/pendingSmartCatalogDraft';
+import {
   DEMO_BANNERS,
   DEMO_CONTENT_POSTS,
   DEMO_PRODUCTS,
@@ -30,11 +34,14 @@ import type {
   Banner,
   Brand,
   Category,
+  ComponentMeasurement,
   ContentPost,
   Favorite,
+  FieldProvenanceEntry,
   InventoryItem,
   Order,
   Product,
+  ProductImageMetadata,
   Quote,
   RoleAssignment,
   ServiceOrder,
@@ -132,33 +139,56 @@ export async function fetchPublicCatalogData(): Promise<PublicCatalogBundle> {
       .sort((a, b) => a.sortOrder - b.sortOrder);
     const dbPosts = postSnap.docs.map((d) => d.data() as ContentPost);
 
-    const hasRealProducts = dbProducts.some((p) => !p.isDemo);
-    const usingDemoFallback = dbProducts.length === 0;
+    const realDbProducts = dbProducts.filter((p) => !p.isDemo);
+    const dbProductIdSet = new Set(dbProducts.map((p) => p.id));
+
+    const mergedRealProducts: Product[] = [...realDbProducts];
+    for (const showroomItem of REAL_SHOWROOM_PRODUCTS) {
+      if (!dbProductIdSet.has(showroomItem.id)) {
+        mergedRealProducts.push(showroomItem);
+      }
+    }
+
+    const usingDemoFallback = mergedRealProducts.length === 0 && dbProducts.length === 0;
+
+    const fallbackCategories: Category[] = INITIAL_CATEGORIES.map((c) => ({
+      ...c,
+      active: true,
+      createdAt: '',
+      updatedAt: '',
+    }));
+
+    const mergedCategories = [...dbCategories];
+    for (const defCat of fallbackCategories) {
+      if (!mergedCategories.some((c) => c.id === defCat.id || c.slug === defCat.slug)) {
+        mergedCategories.push(defCat);
+      }
+    }
+    mergedCategories.sort((a, b) => a.order - b.order);
+
+    const fallbackBrands: Brand[] = INITIAL_BRANDS.map((b) => ({
+      ...b,
+      active: true,
+      createdAt: '',
+      updatedAt: '',
+    }));
+
+    const mergedBrands = [...dbBrands];
+    for (const defBrand of fallbackBrands) {
+      if (!mergedBrands.some((b) => b.id === defBrand.id || b.slug === defBrand.slug)) {
+        mergedBrands.push(defBrand);
+      }
+    }
+    mergedBrands.sort((a, b) => a.name.localeCompare(b.name));
 
     return {
       products: usingDemoFallback
         ? DEMO_PRODUCTS
-        : hasRealProducts
-          ? dbProducts.filter((p) => !p.isDemo)
+        : mergedRealProducts.length > 0
+          ? mergedRealProducts
           : dbProducts,
-      categories:
-        dbCategories.length > 0
-          ? dbCategories
-          : INITIAL_CATEGORIES.map((c) => ({
-              ...c,
-              active: true,
-              createdAt: '',
-              updatedAt: '',
-            })),
-      brands:
-        dbBrands.length > 0
-          ? dbBrands
-          : INITIAL_BRANDS.map((b) => ({
-              ...b,
-              active: true,
-              createdAt: '',
-              updatedAt: '',
-            })),
+      categories: mergedCategories,
+      brands: mergedBrands,
       banners: dbBanners.length > 0 ? dbBanners : DEMO_BANNERS,
       posts: dbPosts.length > 0 ? dbPosts : DEMO_CONTENT_POSTS,
       settings: settingsSnap.exists()
@@ -172,14 +202,16 @@ export async function fetchPublicCatalogData(): Promise<PublicCatalogBundle> {
 }
 
 export async function fetchProductById(productId: string): Promise<Product | null> {
+  const showroomMatch = REAL_SHOWROOM_PRODUCTS.find((p) => p.id === productId);
   const demoMatch = DEMO_PRODUCTS.find((p) => p.id === productId);
   try {
     const snap = await getDoc(doc(db, 'products', productId));
     if (snap.exists()) {
       return snap.data() as Product;
     }
-    return demoMatch ?? null;
+    return showroomMatch ?? demoMatch ?? null;
   } catch (error) {
+    if (showroomMatch) return showroomMatch;
     if (demoMatch) return demoMatch;
     handleFirestoreError(error, OperationType.GET, `products/${productId}`);
   }
@@ -416,6 +448,7 @@ export async function fetchUserOrders(userId: string): Promise<Order[]> {
 
 export interface AdminDashboardBundle {
   products: Product[];
+  firestoreProductIds: string[];
   categories: Category[];
   brands: Brand[];
   inventory: InventoryItem[];
@@ -459,28 +492,51 @@ export async function fetchAdminDashboardData(): Promise<AdminDashboardBundle> {
       getDocs(collection(db, 'audit_logs')),
     ]);
 
-    const products =
+    const dbProductsList =
       prodRes.status === 'fulfilled'
         ? prodRes.value.docs.map((d) => d.data() as Product)
         : (await getDocs(query(collection(db, 'products'), where('active', '==', true)))).docs.map(
             (d) => d.data() as Product,
           );
 
-    const categories =
-      catRes.status === 'fulfilled'
-        ? catRes.value.docs.map((d) => d.data() as Category).sort((a, b) => a.order - b.order)
-        : (await getDocs(query(collection(db, 'categories'), where('active', '==', true)))).docs
-            .map((d) => d.data() as Category)
-            .sort((a, b) => a.order - b.order);
+    const firestoreProductIds = dbProductsList.map((p) => p.id);
+    const dbProductIdSet = new Set(firestoreProductIds);
+    const products = [...dbProductsList];
+    for (const showroomItem of REAL_SHOWROOM_PRODUCTS) {
+      if (!dbProductIdSet.has(showroomItem.id)) {
+        products.push(showroomItem);
+      }
+    }
 
-    const brands =
+    const dbCategoriesList =
+      catRes.status === 'fulfilled'
+        ? catRes.value.docs.map((d) => d.data() as Category)
+        : (await getDocs(query(collection(db, 'categories'), where('active', '==', true)))).docs.map(
+            (d) => d.data() as Category,
+          );
+
+    const categories = [...dbCategoriesList];
+    for (const defCat of INITIAL_CATEGORIES) {
+      if (!categories.some((c) => c.id === defCat.id || c.slug === defCat.slug)) {
+        categories.push({ ...defCat, active: true, createdAt: '', updatedAt: '' });
+      }
+    }
+    categories.sort((a, b) => a.order - b.order);
+
+    const dbBrandsList =
       brandRes.status === 'fulfilled'
-        ? brandRes.value.docs
-            .map((d) => d.data() as Brand)
-            .sort((a, b) => a.name.localeCompare(b.name))
-        : (await getDocs(query(collection(db, 'brands'), where('active', '==', true)))).docs
-            .map((d) => d.data() as Brand)
-            .sort((a, b) => a.name.localeCompare(b.name));
+        ? brandRes.value.docs.map((d) => d.data() as Brand)
+        : (await getDocs(query(collection(db, 'brands'), where('active', '==', true)))).docs.map(
+            (d) => d.data() as Brand,
+          );
+
+    const brands = [...dbBrandsList];
+    for (const defBrand of INITIAL_BRANDS) {
+      if (!brands.some((b) => b.id === defBrand.id || b.slug === defBrand.slug)) {
+        brands.push({ ...defBrand, active: true, createdAt: '', updatedAt: '' });
+      }
+    }
+    brands.sort((a, b) => a.name.localeCompare(b.name));
 
     const banners =
       bannerRes.status === 'fulfilled'
@@ -500,6 +556,7 @@ export async function fetchAdminDashboardData(): Promise<AdminDashboardBundle> {
 
     return {
       products,
+      firestoreProductIds,
       categories,
       brands,
       inventory:
@@ -538,38 +595,453 @@ export async function fetchAdminDashboardData(): Promise<AdminDashboardBundle> {
   }
 }
 
+function normalizeSearchToken(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+export function slugifySafeId(prefix: string, name: string): string {
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  const base = slug || Date.now().toString(36);
+  return `${prefix}-${base}`.slice(0, 60);
+}
+
+export function findPotentialDuplicateProducts(
+  existingProducts: Product[],
+  candidate: { name: string; brandName: string; model: string; excludeId?: string | null },
+): Product[] {
+  const normName = normalizeSearchToken(candidate.name);
+  const normBrand = normalizeSearchToken(candidate.brandName);
+  const normModel = normalizeSearchToken(candidate.model);
+
+  if (!normName && !normModel) return [];
+
+  return existingProducts.filter((p) => {
+    if (p.isDemo) return false;
+    if (candidate.excludeId && p.id === candidate.excludeId) return false;
+
+    const pName = normalizeSearchToken(p.name);
+    const pBrand = normalizeSearchToken(p.brandName);
+    const pModel = normalizeSearchToken(p.model);
+
+    const exactNameMatch = normName.length >= 4 && pName === normName;
+    const brandAndModelMatch =
+      normBrand.length >= 2 &&
+      normModel.length >= 2 &&
+      normBrand !== 'nao informado' &&
+      normModel !== 'nao informado' &&
+      pBrand === normBrand &&
+      (pModel === normModel || pModel.includes(normModel) || normModel.includes(pModel));
+
+    const strongNameOverlap =
+      normName.length >= 8 && (pName.includes(normName) || normName.includes(pName));
+
+    return exactNameMatch || brandAndModelMatch || strongNameOverlap;
+  });
+}
+
+export async function ensureBrandAdmin(
+  brandNameInput: string,
+  existingBrands: Array<Pick<Brand, 'id' | 'name' | 'slug'>>,
+  actor: { uid: string; email: string; role: 'funcionario' | 'administrador' },
+): Promise<Pick<Brand, 'id' | 'name' | 'slug'>> {
+  const trimmed = clampStr(brandNameInput, VALIDATION_LIMITS.brandNameMaxLength) || 'Sem marca';
+  const normTarget = normalizeSearchToken(trimmed);
+
+  const matched = existingBrands.find(
+    (b) => normalizeSearchToken(b.name) === normTarget || normalizeSearchToken(b.slug) === normTarget,
+  );
+  if (matched) return matched;
+
+  const slug = slugifySafeId('brand', trimmed);
+  const cleanSlug = slug.replace(/^brand-/, '');
+  const newBrandPayload = {
+    id: slug,
+    name: trimmed,
+    slug: cleanSlug || slug,
+    active: true,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(doc(db, 'brands', slug), newBrandPayload);
+    await recordAuditLog({
+      actorUid: actor.uid,
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      action: 'CREATE_BRAND',
+      targetCollection: 'brands',
+      targetId: slug,
+      summary: `Cadastrou marca "${trimmed}" via Cadastro Inteligente`,
+    });
+    return {
+      id: slug,
+      name: trimmed,
+      slug: cleanSlug || slug,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `brands/${slug}`);
+  }
+}
+
+export async function ensureCategoryAdmin(
+  categoryNameInput: string,
+  existingCategories: Array<Pick<Category, 'id' | 'name' | 'slug'>>,
+  actor: { uid: string; email: string; role: 'funcionario' | 'administrador' },
+): Promise<Pick<Category, 'id' | 'name' | 'slug'>> {
+  const trimmed = clampStr(categoryNameInput, 80) || 'Baterias completas';
+  const normTarget = normalizeSearchToken(trimmed);
+
+  const matched = existingCategories.find(
+    (c) =>
+      normalizeSearchToken(c.name) === normTarget ||
+      normalizeSearchToken(c.slug) === normTarget,
+  );
+  if (matched) return matched;
+
+  const fallback =
+    existingCategories.find((c) => c.id === 'cat-baterias-completas') ||
+    existingCategories[0] || {
+      id: 'cat-baterias-completas',
+      name: 'Baterias completas',
+      slug: 'baterias-completas',
+    };
+
+  if (actor.role !== 'administrador') {
+    return fallback;
+  }
+
+  const id = slugifySafeId('cat', trimmed);
+  const cleanSlug = id.replace(/^cat-/, '') || id;
+
+  try {
+    await saveCategoryAdmin(
+      {
+        id,
+        name: trimmed,
+        slug: cleanSlug,
+        order: existingCategories.length + 1,
+        active: true,
+      },
+      true,
+      actor,
+    );
+    return {
+      id,
+      name: trimmed,
+      slug: cleanSlug,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export async function publishStagedProductAdmin(params: {
+  productId: string;
+  analysis: import('@/src/types/domain').SmartCatalogAnalysis;
+  photos: Array<{
+    url: string;
+    componentTag: string;
+    visualNotes: string;
+    isPrimary: boolean;
+  }>;
+  existingProducts: Product[];
+  firestoreProductIds?: string[];
+  existingCategories: Array<Pick<Category, 'id' | 'name' | 'slug'>>;
+  existingBrands: Array<Pick<Brand, 'id' | 'name' | 'slug'>>;
+  actor: { uid: string; email: string; role: 'funcionario' | 'administrador' };
+}): Promise<{ productId: string; alreadyExists: boolean }> {
+  const existingFirestoreSnap = await getDoc(doc(db, 'products', params.productId));
+  if (existingFirestoreSnap.exists()) {
+    return { productId: params.productId, alreadyExists: true };
+  }
+
+  const resolvedBrand = await ensureBrandAdmin(
+    params.analysis.brandName,
+    params.existingBrands,
+    params.actor,
+  );
+  const resolvedCategory = await ensureCategoryAdmin(
+    params.analysis.categoryName,
+    params.existingCategories,
+    params.actor,
+  );
+
+  const orderedPhotos = [...params.photos].sort((a, b) =>
+    a.isPrimary === b.isPrimary ? 0 : a.isPrimary ? -1 : 1,
+  );
+
+  await saveProductAdmin(
+    {
+      id: params.productId,
+      name: params.analysis.name,
+      brandId: resolvedBrand.id,
+      brandName: resolvedBrand.name,
+      model: params.analysis.model,
+      categoryId: resolvedCategory.id,
+      categoryName: resolvedCategory.name,
+      subcategory: params.analysis.subcategory,
+      condition: params.analysis.condition,
+      manufacturingPeriod: params.analysis.manufacturingPeriod,
+      yearKnown: params.analysis.yearKnown,
+      year: params.analysis.year,
+      shellMaterial: params.analysis.shellMaterial,
+      componentMeasurements: params.analysis.componentMeasurements,
+      hardwareAndAccessories: params.analysis.hardwareAndAccessories,
+      finishAndColor: params.analysis.finishAndColor,
+      color: params.analysis.color,
+      conservationState: params.analysis.conservationState || 'Excelente',
+      originality: params.analysis.originality,
+      importantNotes: params.analysis.importantNotes,
+      usageMarks: params.analysis.usageMarks,
+      isRareOrVintage: params.analysis.isRareOrVintage,
+      partZone: params.analysis.partZone,
+      description: params.analysis.commercialDescription,
+      specs: params.analysis.specsSummary,
+      price: 0,
+      commercialStatus: 'Disponível',
+      showPrice: false,
+      stockQty: params.analysis.suggestedStockQty || 1,
+      available: true,
+      publicationStatus: 'publicado',
+      active: true,
+      featured: true,
+      isDemo: false,
+      imageUrls: orderedPhotos.map((p) => p.url),
+      imageMetadata: orderedPhotos.map((p, idx) => ({
+        url: p.url,
+        componentTag: p.componentTag,
+        visualNotes: p.visualNotes,
+        isPrimary: idx === 0,
+        sortOrder: idx,
+      })),
+      fieldProvenance: params.analysis.fieldProvenance,
+      updatedBy: params.actor.uid,
+    },
+    true,
+    params.actor,
+  );
+
+  return { productId: params.productId, alreadyExists: false };
+}
+
+export async function syncPendingShowroomProductsAdmin(params: {
+  existingCategories: Array<Pick<Category, 'id' | 'name' | 'slug'>>;
+  existingBrands: Array<Pick<Brand, 'id' | 'name' | 'slug'>>;
+  actor: { uid: string; email: string; role: 'funcionario' | 'administrador' };
+}): Promise<{ createdCount: number; skippedCount: number }> {
+  let createdCount = 0;
+  let skippedCount = 0;
+
+  for (const stage of STAGED_CATALOG_PRODUCTS) {
+    const res = await publishStagedProductAdmin({
+      productId: stage.suggestedProductId,
+      analysis: stage.analysis,
+      photos: stage.photos,
+      existingProducts: [],
+      existingCategories: params.existingCategories,
+      existingBrands: params.existingBrands,
+      actor: params.actor,
+    });
+    if (res.alreadyExists) {
+      skippedCount++;
+    } else {
+      createdCount++;
+    }
+  }
+
+  return { createdCount, skippedCount };
+}
+
+function sanitizeMeasurements(list?: ComponentMeasurement[]): ComponentMeasurement[] | undefined {
+  if (!list || list.length === 0) return undefined;
+  return list
+    .filter((m) => m && (m.component?.trim() || m.diameter?.trim() || m.depth?.trim()))
+    .slice(0, 25)
+    .map((m) => ({
+      component: clampStr(m.component, 60) || 'Componente',
+      diameter: clampStr(m.diameter, 30),
+      depth: clampStr(m.depth, 30),
+      notes: clampStr(m.notes, 160),
+    }));
+}
+
+function sanitizeImageMetadata(
+  list?: ProductImageMetadata[],
+): ProductImageMetadata[] | undefined {
+  if (!list || list.length === 0) return undefined;
+  return list
+    .filter((item) => item && item.url?.trim())
+    .slice(0, 12)
+    .map((item, idx) => ({
+      url: clampStr(item.url, VALIDATION_LIMITS.urlMaxLength),
+      componentTag: clampStr(item.componentTag, VALIDATION_LIMITS.componentTagMaxLength) || 'Geral',
+      visualNotes: clampStr(item.visualNotes, VALIDATION_LIMITS.visualNotesMaxLength),
+      isPrimary: Boolean(item.isPrimary),
+      sortOrder: typeof item.sortOrder === 'number' ? item.sortOrder : idx,
+    }));
+}
+
+function sanitizeProvenance(
+  provenance?: Record<string, FieldProvenanceEntry>,
+): Record<string, FieldProvenanceEntry> | undefined {
+  if (!provenance) return undefined;
+  const entries = Object.entries(provenance).slice(0, 30);
+  if (entries.length === 0) return undefined;
+  const clean: Record<string, FieldProvenanceEntry> = {};
+  for (const [key, val] of entries) {
+    const safeKey = clampStr(key, 60);
+    if (!safeKey || !val) continue;
+    clean[safeKey] = {
+      source: val.source || 'nao_informado',
+      note: clampStr(val.note, 200),
+    };
+  }
+  return Object.keys(clean).length > 0 ? clean : undefined;
+}
+
 export async function saveProductAdmin(
   product: Omit<Product, 'createdAt' | 'updatedAt' | 'viewsCount'> & { viewsCount?: number },
   isNew: boolean,
   actor: { uid: string; email: string; role: 'funcionario' | 'administrador' },
 ): Promise<void> {
+  const cleanMeasurements = sanitizeMeasurements(product.componentMeasurements);
+  const cleanImageMetadata = sanitizeImageMetadata(product.imageMetadata);
+  const cleanProvenance = sanitizeProvenance(product.fieldProvenance);
+  const safeImages = (product.imageUrls || [])
+    .map((u) => clampStr(u, VALIDATION_LIMITS.urlMaxLength))
+    .filter(Boolean)
+    .slice(0, 12);
+
+  const safeYear =
+    product.yearKnown &&
+    product.year &&
+    Number(product.year) >= 1920 &&
+    Number(product.year) <= 2035
+      ? Math.round(Number(product.year))
+      : undefined;
+
   const payload = {
     id: product.id,
     name: clampStr(product.name, VALIDATION_LIMITS.productNameMaxLength),
     brandId: product.brandId,
     brandName: clampStr(product.brandName, VALIDATION_LIMITS.brandNameMaxLength),
-    model: clampStr(product.model, VALIDATION_LIMITS.modelMaxLength),
+    model: clampStr(product.model, VALIDATION_LIMITS.modelMaxLength) || 'Não informado',
     categoryId: product.categoryId,
     categoryName: clampStr(product.categoryName, VALIDATION_LIMITS.brandNameMaxLength),
+    ...(product.subcategory?.trim()
+      ? { subcategory: clampStr(product.subcategory, VALIDATION_LIMITS.subcategoryMaxLength) }
+      : {}),
     condition: product.condition,
-    yearKnown: Boolean(product.yearKnown),
-    ...(product.yearKnown && product.year ? { year: Number(product.year) } : {}),
-    ...(product.usageMarks
+    ...(product.manufacturingPeriod?.trim()
+      ? {
+          manufacturingPeriod: clampStr(
+            product.manufacturingPeriod,
+            VALIDATION_LIMITS.manufacturingPeriodMaxLength,
+          ),
+        }
+      : {}),
+    yearKnown: Boolean(product.yearKnown && safeYear),
+    ...(safeYear ? { year: safeYear } : {}),
+    ...(product.shellMaterial?.trim()
+      ? {
+          shellMaterial: clampStr(
+            product.shellMaterial,
+            VALIDATION_LIMITS.shellMaterialMaxLength,
+          ),
+        }
+      : {}),
+    ...(cleanMeasurements ? { componentMeasurements: cleanMeasurements } : {}),
+    ...(product.hardwareAndAccessories?.trim()
+      ? {
+          hardwareAndAccessories: clampStr(
+            product.hardwareAndAccessories,
+            VALIDATION_LIMITS.hardwareAndAccessoriesMaxLength,
+          ),
+        }
+      : {}),
+    ...(product.finishAndColor?.trim()
+      ? {
+          finishAndColor: clampStr(
+            product.finishAndColor,
+            VALIDATION_LIMITS.finishAndColorMaxLength,
+          ),
+        }
+      : {}),
+    ...(product.color?.trim()
+      ? { color: clampStr(product.color, VALIDATION_LIMITS.colorMaxLength) }
+      : {}),
+    ...(product.conservationState?.trim()
+      ? {
+          conservationState: clampStr(
+            product.conservationState,
+            VALIDATION_LIMITS.conservationStateMaxLength,
+          ),
+        }
+      : {}),
+    ...(product.originality?.trim()
+      ? {
+          originality: clampStr(product.originality, VALIDATION_LIMITS.originalityMaxLength),
+        }
+      : {}),
+    ...(product.importantNotes?.trim()
+      ? {
+          importantNotes: clampStr(
+            product.importantNotes,
+            VALIDATION_LIMITS.importantNotesMaxLength,
+          ),
+        }
+      : {}),
+    ...(product.usageMarks?.trim()
       ? { usageMarks: clampStr(product.usageMarks, VALIDATION_LIMITS.usageMarksMaxLength) }
       : {}),
     isRareOrVintage: Boolean(product.isRareOrVintage),
     partZone: product.partZone,
-    description: clampStr(product.description, VALIDATION_LIMITS.descriptionMaxLength),
-    ...(product.specs ? { specs: clampStr(product.specs, VALIDATION_LIMITS.specsMaxLength) } : {}),
+    description:
+      clampStr(product.description, VALIDATION_LIMITS.descriptionMaxLength) ||
+      clampStr(product.name, VALIDATION_LIMITS.productNameMaxLength),
+    ...(product.specs?.trim()
+      ? { specs: clampStr(product.specs, VALIDATION_LIMITS.specsMaxLength) }
+      : {}),
     price: Math.max(0, Number(product.price) || 0),
+    ...(typeof product.promotionalPrice === 'number' && product.promotionalPrice > 0
+      ? { promotionalPrice: Math.max(0, Number(product.promotionalPrice)) }
+      : {}),
+    ...(product.paymentConditions?.trim()
+      ? {
+          paymentConditions: clampStr(
+            product.paymentConditions,
+            VALIDATION_LIMITS.paymentConditionsMaxLength,
+          ),
+        }
+      : {}),
+    ...(product.commercialStatus ? { commercialStatus: product.commercialStatus } : {}),
     showPrice: Boolean(product.showPrice),
     stockQty: Math.max(0, Number(product.stockQty) || 0),
-    available: Boolean(product.available),
+    available:
+      product.commercialStatus === 'Reservado' || product.commercialStatus === 'Vendido'
+        ? false
+        : Boolean(product.available),
+    ...(product.publicationStatus ? { publicationStatus: product.publicationStatus } : {}),
     active: Boolean(product.active),
     featured: Boolean(product.featured),
     isDemo: Boolean(product.isDemo),
     viewsCount: product.viewsCount ?? 0,
-    imageUrls: product.imageUrls.slice(0, 12),
+    imageUrls: safeImages,
+    ...(cleanImageMetadata ? { imageMetadata: cleanImageMetadata } : {}),
+    ...(cleanProvenance ? { fieldProvenance: cleanProvenance } : {}),
     updatedAt: serverTimestamp(),
     updatedBy: actor.uid,
   };
@@ -595,6 +1067,52 @@ export async function saveProductAdmin(
       updatedBy: actor.uid,
     });
 
+    // Sincroniza registros estruturados em product_images (com identificação por componente)
+    try {
+      const existingImgsSnap = await getDocs(
+        query(collection(db, 'product_images'), where('productId', '==', product.id)),
+      );
+      const syncBatch = writeBatch(db);
+      existingImgsSnap.docs.forEach((d) => syncBatch.delete(d.ref));
+
+      const metaList: ProductImageMetadata[] =
+        cleanImageMetadata ??
+        safeImages.map((url, idx) => ({
+          url,
+          componentTag: idx === 0 ? 'Vista geral do kit' : 'Detalhe',
+          isPrimary: idx === 0,
+          sortOrder: idx,
+        }));
+
+      metaList.forEach((meta, idx) => {
+        const imgId = `${product.id}_img_${idx}`.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 120);
+        syncBatch.set(doc(db, 'product_images', imgId), {
+          id: imgId,
+          productId: product.id,
+          url: meta.url,
+          alt: clampStr(`${payload.name} - ${meta.componentTag}`, 200),
+          componentTag: meta.componentTag,
+          ...(meta.visualNotes ? { visualNotes: meta.visualNotes } : {}),
+          isPrimary: meta.isPrimary,
+          sortOrder: meta.sortOrder,
+          uploadedBy: actor.uid,
+          createdAt: serverTimestamp(),
+        });
+      });
+      await syncBatch.commit();
+    } catch {
+      // Não bloqueia o salvamento principal caso haja divergência eventual em product_images
+    }
+
+    const statusLabel =
+      payload.publicationStatus === 'rascunho'
+        ? 'Rascunho'
+        : payload.publicationStatus === 'revisao'
+          ? 'Em revisão'
+          : payload.active
+            ? 'Publicado'
+            : 'Inativo';
+
     await recordAuditLog({
       actorUid: actor.uid,
       actorEmail: actor.email,
@@ -602,7 +1120,7 @@ export async function saveProductAdmin(
       action: isNew ? 'CREATE_PRODUCT' : 'UPDATE_PRODUCT',
       targetCollection: 'products',
       targetId: product.id,
-      summary: `${isNew ? 'Cadastrou' : 'Atualizou'} produto "${payload.name}" (Disponível: ${payload.available ? 'Sim' : 'Não'})`,
+      summary: `${isNew ? 'Cadastrou' : 'Atualizou'} produto "${payload.name}" (${statusLabel} · Disponível: ${payload.available ? 'Sim' : 'Não'})`,
     });
   } catch (error) {
     handleFirestoreError(

@@ -49,7 +49,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const userSnap = await getDoc(userRef);
 
         const isBootstrap =
-          user.email === STORE_INFO.bootstrapAdminEmail && user.emailVerified;
+          user.email?.toLowerCase() === STORE_INFO.bootstrapAdminEmail.toLowerCase() &&
+          user.emailVerified;
 
         let resolvedRole: UserRole = isBootstrap ? 'administrador' : 'cliente';
 
@@ -65,6 +66,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } catch {
           // If roles doc doesn't exist yet, fall back cleanly
         }
+
+        setRole(resolvedRole);
 
         if (!userSnap.exists()) {
           const newProfile = {
@@ -93,11 +96,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             role: isBootstrap ? 'administrador' : data.role || resolvedRole,
           });
           if (!isBootstrap && data.role) {
-            resolvedRole = data.role;
+            setRole(data.role);
           }
         }
-
-        setRole(resolvedRole);
       } catch (error) {
         console.error('Erro ao carregar perfil:', error);
       } finally {

@@ -35,7 +35,32 @@ export const VALIDATION_LIMITS = {
   summaryMaxLength: 600,
   bodyMaxLength: 4000,
   urlMaxLength: 1000,
+  subcategoryMaxLength: 80,
+  manufacturingPeriodMaxLength: 100,
+  shellMaterialMaxLength: 200,
+  hardwareAndAccessoriesMaxLength: 600,
+  finishAndColorMaxLength: 200,
+  colorMaxLength: 80,
+  conservationStateMaxLength: 80,
+  originalityMaxLength: 300,
+  importantNotesMaxLength: 600,
+  paymentConditionsMaxLength: 300,
+  componentTagMaxLength: 80,
+  visualNotesMaxLength: 400,
 } as const;
+
+export const IMAGE_COMPONENT_TAGS = [
+  'Vista geral do kit',
+  'Bumbo',
+  'Caixa',
+  'Tons / Surdos',
+  'Badge / Número de série',
+  'Ferragens / Canoas / Aros',
+  'Prato / Estampa',
+  'Pele / Casco interno',
+  'Detalhe de desgaste / Marca de uso',
+  'Acessório / Pedal',
+] as const;
 
 export const SERVICE_ORDER_STATUSES: ServiceOrderStatus[] = [
   'Solicitação recebida',
@@ -141,24 +166,28 @@ export const PART_ZONES: {
 ];
 
 export const INITIAL_CATEGORIES = [
-  { id: 'cat-baterias-completas', name: 'Baterias completas', slug: 'baterias-completas', order: 1 },
-  { id: 'cat-baterias-novas', name: 'Baterias novas', slug: 'baterias-novas', order: 2 },
-  { id: 'cat-baterias-usadas', name: 'Baterias usadas', slug: 'baterias-usadas', order: 3 },
-  { id: 'cat-baterias-vintage', name: 'Baterias vintage', slug: 'baterias-vintage', order: 4 },
-  { id: 'cat-caixas', name: 'Caixas', slug: 'caixas', order: 5 },
-  { id: 'cat-pratos', name: 'Pratos', slug: 'pratos', order: 6 },
-  { id: 'cat-peles', name: 'Peles', slug: 'peles', order: 7 },
-  { id: 'cat-ferragens', name: 'Ferragens', slug: 'ferragens', order: 8 },
-  { id: 'cat-pedais', name: 'Pedais', slug: 'pedais', order: 9 },
-  { id: 'cat-estantes', name: 'Estantes', slug: 'estantes', order: 10 },
-  { id: 'cat-acessorios', name: 'Acessórios', slug: 'acessorios', order: 11 },
-  { id: 'cat-pecas-reposicao', name: 'Peças de reposição', slug: 'pecas-de-reposicao', order: 12 },
+  { id: 'cat-baterias-acusticas', name: 'Baterias acústicas', slug: 'baterias-acusticas', order: 1 },
+  { id: 'cat-bateria-acustica-vintage', name: 'Bateria acústica vintage', slug: 'bateria-acustica-vintage', order: 2 },
+  { id: 'cat-baterias-completas', name: 'Baterias completas', slug: 'baterias-completas', order: 3 },
+  { id: 'cat-baterias-novas', name: 'Baterias novas', slug: 'baterias-novas', order: 4 },
+  { id: 'cat-baterias-usadas', name: 'Baterias usadas', slug: 'baterias-usadas', order: 5 },
+  { id: 'cat-baterias-vintage', name: 'Baterias vintage', slug: 'baterias-vintage', order: 6 },
+  { id: 'cat-caixas', name: 'Caixas', slug: 'caixas', order: 7 },
+  { id: 'cat-pratos', name: 'Pratos', slug: 'pratos', order: 8 },
+  { id: 'cat-peles', name: 'Peles', slug: 'peles', order: 9 },
+  { id: 'cat-ferragens', name: 'Ferragens', slug: 'ferragens', order: 10 },
+  { id: 'cat-pedais', name: 'Pedais', slug: 'pedais', order: 11 },
+  { id: 'cat-estantes', name: 'Estantes', slug: 'estantes', order: 12 },
+  { id: 'cat-acessorios', name: 'Acessórios', slug: 'acessorios', order: 13 },
+  { id: 'cat-pecas-reposicao', name: 'Peças de reposição', slug: 'pecas-de-reposicao', order: 14 },
 ];
 
 export const INITIAL_BRANDS = [
+  { id: 'brand-pearl', name: 'Pearl', slug: 'pearl', origin: 'Japão' },
+  { id: 'brand-odery', name: 'Odery', slug: 'odery', origin: 'Brasil' },
+  { id: 'brand-gope', name: 'Gope', slug: 'gope', origin: 'Brasil' },
   { id: 'brand-tama', name: 'Tama', slug: 'tama', origin: 'Japão' },
   { id: 'brand-mapex', name: 'Mapex', slug: 'mapex', origin: 'Taiwan' },
-  { id: 'brand-pearl', name: 'Pearl', slug: 'pearl', origin: 'Japão' },
   { id: 'brand-pinguim', name: 'Pinguim', slug: 'pinguim', origin: 'Brasil (Vintage)' },
   { id: 'brand-orion', name: 'Orion', slug: 'orion', origin: 'Brasil' },
 ];

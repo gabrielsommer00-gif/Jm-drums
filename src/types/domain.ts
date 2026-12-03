@@ -95,6 +95,87 @@ export interface Brand {
   updatedAt: unknown;
 }
 
+export type PublicationStatus = 'rascunho' | 'revisao' | 'publicado';
+
+export type CommercialStatus = 'Disponível' | 'Reservado' | 'Vendido';
+
+export type DataSourceTag =
+  | 'ficha_tecnica'
+  | 'inferido_foto'
+  | 'cruzado'
+  | 'editado_admin'
+  | 'nao_informado';
+
+export interface ComponentMeasurement {
+  component: string;
+  diameter: string;
+  depth: string;
+  notes?: string;
+}
+
+export interface ProductImageMetadata {
+  url: string;
+  componentTag: string;
+  visualNotes?: string;
+  isPrimary: boolean;
+  sortOrder: number;
+}
+
+export interface FieldProvenanceEntry {
+  source: DataSourceTag;
+  note?: string;
+}
+
+export interface SmartImageAnalysis {
+  index: number;
+  componentTag: string;
+  visualNotes: string;
+  recommendedPrimary: boolean;
+}
+
+export interface SmartMissingField {
+  field: string;
+  reason: string;
+}
+
+export interface SmartDivergence {
+  field: string;
+  sheetValue: string;
+  visualObservation: string;
+  severity: 'alta' | 'media' | 'baixa' | string;
+  note: string;
+}
+
+export interface SmartCatalogAnalysis {
+  name: string;
+  brandName: string;
+  model: string;
+  manufacturingPeriod: string;
+  yearKnown: boolean;
+  year?: number;
+  categoryName: string;
+  subcategory: string;
+  condition: ProductCondition;
+  partZone: PartZone;
+  shellMaterial: string;
+  componentMeasurements: ComponentMeasurement[];
+  hardwareAndAccessories: string;
+  finishAndColor: string;
+  color?: string;
+  conservationState?: string;
+  originality: string;
+  importantNotes?: string;
+  usageMarks: string;
+  isRareOrVintage: boolean;
+  commercialDescription: string;
+  specsSummary: string;
+  suggestedStockQty: number;
+  imageAnalyses: SmartImageAnalysis[];
+  missingFields: SmartMissingField[];
+  divergences: SmartDivergence[];
+  fieldProvenance: Record<string, FieldProvenanceEntry>;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -103,23 +184,39 @@ export interface Product {
   model: string;
   categoryId: string;
   categoryName: string;
+  subcategory?: string;
   condition: ProductCondition;
+  manufacturingPeriod?: string;
   yearKnown: boolean;
   year?: number;
+  shellMaterial?: string;
+  componentMeasurements?: ComponentMeasurement[];
+  hardwareAndAccessories?: string;
+  finishAndColor?: string;
+  color?: string;
+  conservationState?: string;
+  originality?: string;
+  importantNotes?: string;
   usageMarks?: string;
   isRareOrVintage: boolean;
   partZone: PartZone;
   description: string;
   specs?: string;
   price: number;
+  promotionalPrice?: number;
+  paymentConditions?: string;
+  commercialStatus?: CommercialStatus;
   showPrice: boolean;
   stockQty: number;
   available: boolean;
+  publicationStatus?: PublicationStatus;
   active: boolean;
   featured: boolean;
   isDemo: boolean;
   viewsCount: number;
   imageUrls: string[];
+  imageMetadata?: ProductImageMetadata[];
+  fieldProvenance?: Record<string, FieldProvenanceEntry>;
   createdAt: unknown;
   updatedAt: unknown;
   updatedBy: string;
@@ -130,6 +227,8 @@ export interface ProductImage {
   productId: string;
   url: string;
   alt?: string;
+  componentTag?: string;
+  visualNotes?: string;
   isPrimary: boolean;
   sortOrder: number;
   uploadedBy: string;

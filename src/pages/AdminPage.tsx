@@ -1,20 +1,26 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   BarChart3,
+  ExternalLink,
   FileText,
   FolderPlus,
   ImagePlus,
   Layers,
+  Loader2,
   MessageCircle,
   Package,
   Plus,
   RefreshCw,
+  Send,
   Settings as SettingsIcon,
   ShieldAlert,
+  Sparkles,
   Trash2,
   Users,
   Wrench,
 } from 'lucide-react';
+import { SmartCatalogWizard } from '@/src/components/admin/SmartCatalogWizard';
 import { formatCurrencyBRL } from '@/src/components/ProductCard';
 import {
   CONTENT_CATEGORIES,
@@ -38,13 +44,16 @@ import {
   saveSettingsAdmin,
   saveUserRoleAdmin,
   seedInitialStructureAdmin,
+  syncPendingShowroomProductsAdmin,
   updateQuoteAdmin,
   updateServiceOrderAdmin,
   type AdminDashboardBundle,
 } from '@/src/services/firestoreService';
+import { STAGED_CATALOG_PRODUCTS } from '@/src/services/pendingSmartCatalogDraft';
 import { uploadValidatedImage } from '@/src/services/storageService';
 import type {
   Banner,
+  CommercialStatus,
   ContentCategory,
   ContentPost,
   PartZone,
@@ -61,6 +70,7 @@ import { buildWhatsAppUrl } from '@/src/utils/whatsapp';
 
 type AdminTab =
   | 'dashboard'
+  | 'cadastro_inteligente'
   | 'produtos'
   | 'orcamentos'
   | 'oficina'
@@ -85,6 +95,7 @@ export function AdminPage() {
   const [tab, setTab] = useState<AdminTab>('dashboard');
   const [bundle, setBundle] = useState<AdminDashboardBundle | null>(null);
   const [loadingData, setLoadingData] = useState(false);
+  const [publishingStage, setPublishingStage] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   // Product Form State
@@ -102,13 +113,18 @@ export function AdminPage() {
   const [prodDesc, setProdDesc] = useState('');
   const [prodSpecs, setProdSpecs] = useState('');
   const [prodPrice, setProdPrice] = useState('0');
-  const [prodShowPrice, setProdShowPrice] = useState(true);
+  const [prodPromoPrice, setProdPromoPrice] = useState('');
+  const [prodPaymentConditions, setProdPaymentConditions] = useState('');
+  const [prodCommercialStatus, setProdCommercialStatus] =
+    useState<CommercialStatus>('Disponível');
+  const [prodShowPrice, setProdShowPrice] = useState(false);
   const [prodStock, setProdStock] = useState('1');
   const [prodAvailable, setProdAvailable] = useState(true);
   const [prodActive, setProdActive] = useState(true);
   const [prodFeatured, setProdFeatured] = useState(false);
   const [prodImgUrl, setProdImgUrl] = useState('');
   const [prodImages, setProdImages] = useState<string[]>([]);
+  const [prodEditingSource, setProdEditingSource] = useState<Product | null>(null);
   const [savingProd, setSavingProd] = useState(false);
 
   // New Category Form
@@ -246,6 +262,8 @@ export function AdminPage() {
   const categories = bundle?.categories?.length ? bundle.categories : INITIAL_CATEGORIES;
   const brands = bundle?.brands?.length ? bundle.brands : INITIAL_BRANDS;
   const products = bundle?.products ?? [];
+  const firestoreProductIds = bundle?.firestoreProductIds ?? [];
+  const firestoreIdSet = new Set(firestoreProductIds);
   const quotes = bundle?.quotes ?? [];
   const serviceOrders = bundle?.serviceOrders ?? [];
   const users = bundle?.users ?? [];
@@ -264,11 +282,42 @@ export function AdminPage() {
 
   const showToast = (msg: string) => {
     setFeedback(msg);
-    setTimeout(() => setFeedback(null), 4000);
+    setTimeout(() => setFeedback(null), 5000);
+  };
+
+  const pendingSyncStages = STAGED_CATALOG_PRODUCTS.filter(
+    (s) => !firestoreIdSet.has(s.suggestedProductId),
+  );
+
+  const handleQuickPublishStage = async () => {
+    if (!actor || publishingStage) return;
+    setPublishingStage(true);
+    try {
+      const result = await syncPendingShowroomProductsAdmin({
+        existingCategories: categories,
+        existingBrands: brands,
+        actor,
+      });
+      await loadData();
+      showToast(
+        result.createdCount > 0
+          ? `${result.createdCount} instrumento(s) gravado(s) no Cloud Firestore com sucesso!`
+          : 'Todos os instrumentos pré-cadastrados já estão sincronizados no Firestore.',
+      );
+    } catch (err) {
+      setFeedback(
+        err instanceof Error
+          ? err.message
+          : 'Erro ao gravar os instrumentos no Cloud Firestore.',
+      );
+    } finally {
+      setPublishingStage(false);
+    }
   };
 
   const resetProductForm = () => {
     setEditingProductId(null);
+    setProdEditingSource(null);
     setProdName('');
     setProdModel('');
     setProdCondition('Novo');
@@ -280,7 +329,10 @@ export function AdminPage() {
     setProdDesc('');
     setProdSpecs('');
     setProdPrice('0');
-    setProdShowPrice(true);
+    setProdPromoPrice('');
+    setProdPaymentConditions('');
+    setProdCommercialStatus('Disponível');
+    setProdShowPrice(false);
     setProdStock('1');
     setProdAvailable(true);
     setProdActive(true);
@@ -291,6 +343,7 @@ export function AdminPage() {
 
   const startEditProduct = (p: Product) => {
     setEditingProductId(p.id);
+    setProdEditingSource(p);
     setProdName(p.name);
     setProdBrandId(p.brandId);
     setProdModel(p.model);
@@ -304,6 +357,11 @@ export function AdminPage() {
     setProdDesc(p.description);
     setProdSpecs(p.specs || '');
     setProdPrice(String(p.price));
+    setProdPromoPrice(p.promotionalPrice ? String(p.promotionalPrice) : '');
+    setProdPaymentConditions(p.paymentConditions || '');
+    setProdCommercialStatus(
+      p.commercialStatus || (p.available ? 'Disponível' : 'Reservado'),
+    );
     setProdShowPrice(p.showPrice);
     setProdStock(String(p.stockQty));
     setProdAvailable(p.available);
@@ -337,6 +395,8 @@ export function AdminPage() {
       const brandObj = brands.find((b) => b.id === prodBrandId) || brands[0];
       const catObj = categories.find((c) => c.id === prodCatId) || categories[0];
       const id = editingProductId || generateSafeId('prod');
+      const isNewInFirestore = !editingProductId || !firestoreIdSet.has(editingProductId);
+      const promoNum = prodPromoPrice.trim() ? Number(prodPromoPrice) : undefined;
       await saveProductAdmin(
         {
           id,
@@ -346,30 +406,46 @@ export function AdminPage() {
           model: prodModel,
           categoryId: catObj.id,
           categoryName: catObj.name,
+          subcategory: prodEditingSource?.subcategory,
           condition: prodCondition,
+          manufacturingPeriod: prodEditingSource?.manufacturingPeriod,
           yearKnown: prodYearKnown,
           year: prodYearKnown && prodYear ? Number(prodYear) : undefined,
+          shellMaterial: prodEditingSource?.shellMaterial,
+          componentMeasurements: prodEditingSource?.componentMeasurements,
+          hardwareAndAccessories: prodEditingSource?.hardwareAndAccessories,
+          finishAndColor: prodEditingSource?.finishAndColor,
+          color: prodEditingSource?.color,
+          conservationState: prodEditingSource?.conservationState,
+          originality: prodEditingSource?.originality,
+          importantNotes: prodEditingSource?.importantNotes,
           usageMarks: prodUsageMarks || undefined,
           isRareOrVintage: prodRare,
           partZone: prodPartZone,
           description: prodDesc,
           specs: prodSpecs || undefined,
           price: Number(prodPrice) || 0,
+          promotionalPrice: promoNum && promoNum > 0 ? promoNum : undefined,
+          paymentConditions: prodPaymentConditions.trim() || undefined,
+          commercialStatus: prodCommercialStatus,
           showPrice: prodShowPrice,
           stockQty: Number(prodStock) || 0,
-          available: prodAvailable,
+          available: prodCommercialStatus === 'Disponível' ? prodAvailable : false,
+          publicationStatus: prodActive ? 'publicado' : 'rascunho',
           active: prodActive,
           featured: prodFeatured,
           isDemo: false,
           imageUrls: prodImages,
+          imageMetadata: prodEditingSource?.imageMetadata,
+          fieldProvenance: prodEditingSource?.fieldProvenance,
           updatedBy: actor.uid,
         },
-        !editingProductId,
+        isNewInFirestore,
         actor,
       );
       resetProductForm();
       await loadData();
-      showToast('Produto salvo e auditado com sucesso.');
+      showToast('Produto salvo e auditado no Firestore com sucesso.');
     } finally {
       setSavingProd(false);
     }
@@ -590,15 +666,25 @@ export function AdminPage() {
             Painel Administrativo
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={loadData}
-          disabled={loadingData}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-zinc-800 bg-[#141418] hover:bg-zinc-900 text-xs font-medium text-zinc-200 self-start"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
-          Atualizar dados
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start">
+          <button
+            type="button"
+            onClick={() => setTab('cadastro_inteligente')}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-red-600 hover:bg-red-500 text-xs font-semibold text-white"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Novo produto
+          </button>
+          <button
+            type="button"
+            onClick={loadData}
+            disabled={loadingData}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-zinc-800 bg-[#141418] hover:bg-zinc-900 text-xs font-medium text-zinc-200"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
+            Atualizar dados
+          </button>
+        </div>
       </div>
 
       {feedback && (
@@ -612,6 +698,7 @@ export function AdminPage() {
         {(
           [
             { id: 'dashboard', label: 'Dashboard', icon: Layers },
+            { id: 'cadastro_inteligente', label: 'Cadastro Inteligente', icon: Sparkles },
             { id: 'produtos', label: 'Produtos', icon: Package },
             { id: 'orcamentos', label: 'Orçamentos', icon: FileText },
             { id: 'oficina', label: 'Oficina', icon: Wrench },
@@ -640,9 +727,94 @@ export function AdminPage() {
         })}
       </div>
 
+      {/* TAB: CADASTRO INTELIGENTE */}
+      {tab === 'cadastro_inteligente' && actor && firebaseUser && (
+        <SmartCatalogWizard
+          categories={categories}
+          brands={brands}
+          existingProducts={products}
+          firestoreProductIds={firestoreProductIds}
+          actor={actor}
+          getIdToken={() => firebaseUser.getIdToken()}
+          onSaved={async (msg) => {
+            await loadData();
+            showToast(msg);
+          }}
+        />
+      )}
+
       {/* TAB: DASHBOARD */}
       {tab === 'dashboard' && (
         <div className="space-y-8">
+          {pendingSyncStages.length > 0 ? (
+            <div className="p-5 rounded-xl border border-amber-700/70 bg-amber-950/25 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-1.5">
+                <p className="text-xs font-mono text-amber-300">
+                  Catálogo JM Drums · {pendingSyncStages.length} instrumento(s) aguardando gravação no Cloud Firestore
+                </p>
+                <p className="text-sm font-semibold text-white">
+                  {pendingSyncStages.map((s) => s.analysis.name).join(' · ')}
+                </p>
+                <p className="text-xs text-zinc-300">
+                  Já visíveis no catálogo da loja. Clique para gravar os registros editáveis diretamente no Firestore ou revise no Cadastro Inteligente.
+                </p>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  {pendingSyncStages.map((s) => (
+                    <Link
+                      key={s.suggestedProductId}
+                      to={`/produto/${s.suggestedProductId}`}
+                      className="inline-flex items-center gap-1.5 text-xs text-emerald-300 hover:text-emerald-200 underline underline-offset-2"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                      Ver {s.analysis.brandName} {s.analysis.model}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleQuickPublishStage}
+                  disabled={publishingStage}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-semibold"
+                >
+                  {publishingStage ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
+                  {publishingStage ? 'Gravando no Firestore...' : 'Gravar no Firestore'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab('cadastro_inteligente')}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-zinc-700 bg-[#141418] hover:bg-zinc-800 text-zinc-200 text-xs font-semibold"
+                >
+                  <Sparkles className="w-4 h-4 text-red-400" />
+                  Conferir e editar
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="p-4 rounded-xl border border-emerald-800/70 bg-emerald-950/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <p className="text-xs font-mono text-emerald-300">
+                  Catálogo sincronizado no Cloud Firestore
+                </p>
+                <p className="text-sm font-semibold text-white">
+                  Pearl Vision &amp; Odery inRock gravadas e ativas no catálogo oficial
+                </p>
+              </div>
+              <Link
+                to="/produto/prod-pearl-vision-azul-birch"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                Abrir Pearl Vision
+              </Link>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
             {[
               { label: 'Total produtos', value: products.length },
@@ -812,7 +984,7 @@ export function AdminPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-zinc-400 mb-1">Preço (R$)</label>
+                <label className="block text-xs text-zinc-400 mb-1">Preço de venda (R$)</label>
                 <input
                   type="number"
                   min={0}
@@ -822,6 +994,37 @@ export function AdminPage() {
                   className="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-800 text-sm text-white tabular-nums"
                 />
               </div>
+              <div>
+                <label className="block text-xs text-zinc-400 mb-1">Preço promocional (opcional)</label>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={prodPromoPrice}
+                  onChange={(e) => setProdPromoPrice(e.target.value)}
+                  placeholder="Opcional"
+                  className="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-800 text-sm text-white tabular-nums"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs text-zinc-400 mb-1">Status comercial</label>
+                <select
+                  value={prodCommercialStatus}
+                  onChange={(e) => {
+                    const nextStatus = e.target.value as CommercialStatus;
+                    setProdCommercialStatus(nextStatus);
+                    setProdAvailable(nextStatus === 'Disponível');
+                  }}
+                  className="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-800 text-sm text-white"
+                >
+                  <option value="Disponível">Disponível</option>
+                  <option value="Reservado">Reservado</option>
+                  <option value="Vendido">Vendido</option>
+                </select>
+              </div>
               <div className="flex items-end pb-2">
                 <label className="inline-flex items-center gap-2 text-xs text-zinc-300">
                   <input
@@ -829,9 +1032,22 @@ export function AdminPage() {
                     checked={prodShowPrice}
                     onChange={(e) => setProdShowPrice(e.target.checked)}
                   />
-                  Exibir preço no catálogo
+                  Exibir preço ao cliente
                 </label>
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1">
+                Condições de pagamento (opcional)
+              </label>
+              <input
+                type="text"
+                value={prodPaymentConditions}
+                onChange={(e) => setProdPaymentConditions(e.target.value)}
+                placeholder="Ex: À vista com desconto ou em até 12x no cartão"
+                className="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-800 text-xs text-white"
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -1021,20 +1237,46 @@ export function AdminPage() {
                       className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-900/40"
                     >
                       <div className="space-y-0.5">
-                        <p className="text-sm font-semibold text-white">
-                          {p.name} {p.isDemo ? '(Demo)' : ''}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-semibold text-white">
+                            {p.name} {p.isDemo ? '(Demo)' : ''}
+                          </p>
+                          {!firestoreIdSet.has(p.id) && !p.isDemo && (
+                            <span className="px-2 py-0.5 rounded bg-sky-950/60 border border-sky-800/70 text-[10px] font-mono text-sky-300">
+                              Catálogo · clique Editar/Gravar p/ Firestore
+                            </span>
+                          )}
+                          {(!p.active || p.publicationStatus === 'rascunho' || p.publicationStatus === 'revisao') && (
+                            <span className="px-2 py-0.5 rounded bg-amber-950/60 border border-amber-800/70 text-[10px] font-mono text-amber-300">
+                              {p.publicationStatus === 'revisao' ? 'Em revisão' : 'Rascunho (oculto)'}
+                            </span>
+                          )}
+                        </div>
                         <p className="text-xs text-zinc-400">
                           {p.brandName} · {p.categoryName} · {p.condition} ·{' '}
-                          <span className={p.available ? 'text-emerald-400' : 'text-zinc-500'}>
-                            {p.available ? `Disponível (${p.stockQty})` : 'Indisponível'}
+                          <span
+                            className={
+                              p.commercialStatus === 'Reservado'
+                                ? 'text-amber-400'
+                                : p.commercialStatus === 'Vendido' || !p.available
+                                  ? 'text-zinc-500'
+                                  : 'text-emerald-400'
+                            }
+                          >
+                            {p.commercialStatus
+                              ? `${p.commercialStatus} (${p.stockQty})`
+                              : p.available
+                                ? `Disponível (${p.stockQty})`
+                                : 'Indisponível'}
                           </span>
                         </p>
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
                         <span className="font-mono text-xs text-zinc-200 tabular-nums mr-2">
-                          {formatCurrencyBRL(p.price)}
+                          {p.showPrice && p.price > 0
+                            ? formatCurrencyBRL(p.promotionalPrice && p.promotionalPrice > 0 ? p.promotionalPrice : p.price)
+                            : 'Sob consulta'}
                         </span>
                         <button
                           type="button"
@@ -1043,7 +1285,7 @@ export function AdminPage() {
                         >
                           Editar
                         </button>
-                        {isAdmin && (
+                        {isAdmin && firestoreIdSet.has(p.id) && (
                           <button
                             type="button"
                             onClick={() => handleDeleteProduct(p)}

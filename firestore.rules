@@ -114,9 +114,12 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'id', 'name', 'brandId', 'brandName', 'model', 'categoryId', 'categoryName',
-          'condition', 'yearKnown', 'year', 'usageMarks', 'isRareOrVintage', 'partZone',
-          'description', 'specs', 'price', 'showPrice', 'stockQty', 'available',
-          'active', 'featured', 'isDemo', 'viewsCount', 'imageUrls', 'createdAt', 'updatedAt', 'updatedBy'
+          'subcategory', 'condition', 'manufacturingPeriod', 'yearKnown', 'year',
+          'shellMaterial', 'componentMeasurements', 'hardwareAndAccessories',
+          'finishAndColor', 'color', 'conservationState', 'originality', 'importantNotes', 'usageMarks', 'isRareOrVintage', 'partZone',
+          'description', 'specs', 'price', 'promotionalPrice', 'paymentConditions', 'commercialStatus', 'showPrice', 'stockQty', 'available',
+          'publicationStatus', 'active', 'featured', 'isDemo', 'viewsCount',
+          'imageUrls', 'imageMetadata', 'fieldProvenance', 'createdAt', 'updatedAt', 'updatedBy'
         ])
         && isValidId(data.id)
         && data.name is string && data.name.size() >= 2 && data.name.size() <= 160
@@ -125,24 +128,48 @@ service cloud.firestore {
         && data.model is string && data.model.size() >= 1 && data.model.size() <= 120
         && isValidId(data.categoryId)
         && data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 80
+        && (!('subcategory' in data) || (data.subcategory is string && data.subcategory.size() <= 80))
         && data.condition in ['Novo', 'Seminovo', 'Vintage']
+        && (!('manufacturingPeriod' in data) || (data.manufacturingPeriod is string && data.manufacturingPeriod.size() <= 100))
         && data.yearKnown is bool
         && (!('year' in data) || (data.year is number && data.year >= 1920 && data.year <= 2035))
+        && (!('shellMaterial' in data) || (data.shellMaterial is string && data.shellMaterial.size() <= 200))
+        && (!('componentMeasurements' in data) || (
+          data.componentMeasurements is list
+          && data.componentMeasurements.size() <= 25
+          && (data.componentMeasurements.size() == 0 || data.componentMeasurements[0] is map)
+        ))
+        && (!('hardwareAndAccessories' in data) || (data.hardwareAndAccessories is string && data.hardwareAndAccessories.size() <= 600))
+        && (!('finishAndColor' in data) || (data.finishAndColor is string && data.finishAndColor.size() <= 200))
+        && (!('color' in data) || (data.color is string && data.color.size() <= 80))
+        && (!('conservationState' in data) || (data.conservationState is string && data.conservationState.size() <= 80))
+        && (!('originality' in data) || (data.originality is string && data.originality.size() <= 300))
+        && (!('importantNotes' in data) || (data.importantNotes is string && data.importantNotes.size() <= 600))
         && (!('usageMarks' in data) || (data.usageMarks is string && data.usageMarks.size() <= 600))
         && data.isRareOrVintage is bool
         && data.partZone is string && data.partZone.size() <= 60
         && data.description is string && data.description.size() >= 1 && data.description.size() <= 2500
         && (!('specs' in data) || (data.specs is string && data.specs.size() <= 1500))
         && data.price is number && data.price >= 0
+        && (!('promotionalPrice' in data) || (data.promotionalPrice is number && data.promotionalPrice >= 0))
+        && (!('paymentConditions' in data) || (data.paymentConditions is string && data.paymentConditions.size() <= 300))
+        && (!('commercialStatus' in data) || data.commercialStatus in ['Disponível', 'Reservado', 'Vendido'])
         && data.showPrice is bool
         && data.stockQty is number && data.stockQty >= 0
         && data.available is bool
+        && (!('publicationStatus' in data) || data.publicationStatus in ['rascunho', 'revisao', 'publicado'])
         && data.active is bool
         && data.featured is bool
         && data.isDemo is bool
         && data.viewsCount is number && data.viewsCount >= 0
         && data.imageUrls is list && data.imageUrls.size() <= 12
         && (data.imageUrls.size() == 0 || data.imageUrls[0] is string)
+        && (!('imageMetadata' in data) || (
+          data.imageMetadata is list
+          && data.imageMetadata.size() <= 12
+          && (data.imageMetadata.size() == 0 || data.imageMetadata[0] is map)
+        ))
+        && (!('fieldProvenance' in data) || (data.fieldProvenance is map && data.fieldProvenance.size() <= 30))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp
         && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
@@ -150,11 +177,13 @@ service cloud.firestore {
 
     function isValidProductImage(data) {
       return data.keys().hasAll(['id', 'productId', 'url', 'isPrimary', 'sortOrder', 'uploadedBy', 'createdAt'])
-        && data.keys().hasOnly(['id', 'productId', 'url', 'alt', 'isPrimary', 'sortOrder', 'uploadedBy', 'createdAt'])
+        && data.keys().hasOnly(['id', 'productId', 'url', 'alt', 'componentTag', 'visualNotes', 'isPrimary', 'sortOrder', 'uploadedBy', 'createdAt'])
         && isValidId(data.id)
         && isValidId(data.productId)
         && data.url is string && data.url.size() >= 1 && data.url.size() <= 1000
         && (!('alt' in data) || (data.alt is string && data.alt.size() <= 200))
+        && (!('componentTag' in data) || (data.componentTag is string && data.componentTag.size() <= 80))
+        && (!('visualNotes' in data) || (data.visualNotes is string && data.visualNotes.size() <= 400))
         && data.isPrimary is bool
         && data.sortOrder is number
         && data.uploadedBy is string && data.uploadedBy.size() >= 1 && data.uploadedBy.size() <= 128
@@ -397,7 +426,7 @@ service cloud.firestore {
     match /brands/{brandId} {
       allow get: if isValidId(brandId) && (resource.data.active == true || isStaff());
       allow list: if resource.data.active == true || isBootstrapAdmin();
-      allow create: if isAdmin() && isValidId(brandId) && isValidBrand(incoming())
+      allow create: if isStaff() && isValidId(brandId) && isValidBrand(incoming())
         && incoming().id == brandId && incoming().createdAt == request.time && incoming().updatedAt == request.time;
       allow update: if isAdmin() && isValidId(brandId) && isValidBrand(incoming())
         && incoming().id == existing().id && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
@@ -406,7 +435,7 @@ service cloud.firestore {
 
     match /products/{productId} {
       allow get: if isValidId(productId) && (resource.data.active == true || isStaff());
-      allow list: if resource.data.active == true || isBootstrapAdmin();
+      allow list: if resource.data.active == true || isBootstrapAdmin() || (isSignedIn() && resource.data.updatedBy == request.auth.uid);
       allow create: if isStaff()
         && isValidId(productId)
         && isValidProduct(incoming())

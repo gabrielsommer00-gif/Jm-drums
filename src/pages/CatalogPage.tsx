@@ -23,6 +23,10 @@ export function CatalogPage() {
   const [selectedCondition, setSelectedCondition] = useState<'Todas' | ProductCondition>(
     'Todas',
   );
+  const [selectedMaterial, setSelectedMaterial] = useState('Todos');
+  const [selectedColor, setSelectedColor] = useState('Todas');
+  const [selectedConservation, setSelectedConservation] = useState('Qualquer');
+  const [selectedPeriod, setSelectedPeriod] = useState('Todos');
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [maxPrice, setMaxPrice] = useState<string>('');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'views'>(
@@ -66,20 +70,71 @@ export function CatalogPage() {
     }
   };
 
+  const normalizeSearch = (value: string) =>
+    value
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
   const filteredProducts = useMemo(() => {
     const list = data?.products ?? [];
     const maxVal = maxPrice ? Number(maxPrice) : Infinity;
-    const q = queryText.trim().toLowerCase();
+    const q = normalizeSearch(queryText);
+    const normSelectedCategory = normalizeSearch(selectedCategory);
+    const normSelectedBrand = normalizeSearch(selectedBrand);
+    const normSelectedMaterial = normalizeSearch(selectedMaterial);
+    const normSelectedColor = normalizeSearch(selectedColor);
+    const normSelectedConservation = normalizeSearch(selectedConservation);
+    const normSelectedPeriod = normalizeSearch(selectedPeriod);
 
     return list
       .filter((p) => {
-        if (selectedCategory !== 'Todas' && p.categoryName !== selectedCategory) {
+        if (
+          selectedCategory !== 'Todas' &&
+          normalizeSearch(p.categoryName || '') !== normSelectedCategory &&
+          !(
+            normSelectedCategory === 'baterias vintage' &&
+            (normalizeSearch(p.categoryName || '').includes('vintage') || p.condition === 'Vintage')
+          )
+        ) {
           return false;
         }
-        if (selectedBrand !== 'Todas' && p.brandName !== selectedBrand) {
+        if (
+          selectedBrand !== 'Todas' &&
+          normalizeSearch(p.brandName || '') !== normSelectedBrand
+        ) {
           return false;
         }
         if (selectedCondition !== 'Todas' && p.condition !== selectedCondition) {
+          return false;
+        }
+        if (
+          selectedMaterial !== 'Todos' &&
+          !normalizeSearch(p.shellMaterial || '').includes(normSelectedMaterial)
+        ) {
+          return false;
+        }
+        if (
+          selectedColor !== 'Todas' &&
+          !normalizeSearch(`${p.color || ''} ${p.finishAndColor || ''}`).includes(
+            normSelectedColor,
+          )
+        ) {
+          return false;
+        }
+        if (
+          selectedConservation !== 'Qualquer' &&
+          !normalizeSearch(`${p.conservationState || ''} ${p.usageMarks || ''}`).includes(
+            normSelectedConservation,
+          )
+        ) {
+          return false;
+        }
+        if (
+          selectedPeriod !== 'Todos' &&
+          normalizeSearch(p.manufacturingPeriod || '') !== normSelectedPeriod
+        ) {
           return false;
         }
         if (onlyAvailable && !p.available) {
@@ -89,7 +144,9 @@ export function CatalogPage() {
           return false;
         }
         if (q) {
-          const hay = `${p.name} ${p.brandName} ${p.model} ${p.categoryName} ${p.description}`.toLowerCase();
+          const hay = normalizeSearch(
+            `${p.name} ${p.brandName} ${p.model} ${p.categoryName} ${p.subcategory || ''} ${p.shellMaterial || ''} ${p.finishAndColor || ''} ${p.color || ''} ${p.conservationState || ''} ${p.manufacturingPeriod || ''} ${p.hardwareAndAccessories || ''} ${p.importantNotes || ''} ${p.specs || ''} ${p.description}`,
+          );
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -107,16 +164,54 @@ export function CatalogPage() {
     selectedCategory,
     selectedBrand,
     selectedCondition,
+    selectedMaterial,
+    selectedColor,
+    selectedConservation,
+    selectedPeriod,
     onlyAvailable,
     maxPrice,
     sortBy,
   ]);
+
+  const attributeFilterOptions = useMemo(() => {
+    const list = data?.products ?? [];
+    const materials = new Set<string>();
+    const colors = new Set<string>();
+    const conservations = new Set<string>();
+    const periods = new Set<string>();
+
+    for (const p of list) {
+      if (p.shellMaterial && p.shellMaterial !== 'Não informado') {
+        materials.add(p.shellMaterial);
+      }
+      if (p.color && p.color !== 'Não informado') {
+        colors.add(p.color);
+      }
+      if (p.conservationState && p.conservationState !== 'Não informado') {
+        conservations.add(p.conservationState);
+      }
+      if (p.manufacturingPeriod && p.manufacturingPeriod !== 'Não informado') {
+        periods.add(p.manufacturingPeriod);
+      }
+    }
+
+    return {
+      materials: Array.from(materials).sort(),
+      colors: Array.from(colors).sort(),
+      conservations: Array.from(conservations).sort(),
+      periods: Array.from(periods).sort(),
+    };
+  }, [data?.products]);
 
   const resetFilters = () => {
     setQueryText('');
     setSelectedCategory('Todas');
     setSelectedBrand('Todas');
     setSelectedCondition('Todas');
+    setSelectedMaterial('Todos');
+    setSelectedColor('Todas');
+    setSelectedConservation('Qualquer');
+    setSelectedPeriod('Todos');
     setOnlyAvailable(false);
     setMaxPrice('');
     setSearchParams({});
@@ -126,6 +221,9 @@ export function CatalogPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-zinc-800 pb-6">
         <div className="space-y-1">
+          <p className="text-xs font-mono text-zinc-500">
+            Loja › Instrumentos › {selectedCategory === 'Todas' ? 'Todos' : selectedCategory}
+          </p>
           <h1 className="font-display text-4xl font-bold text-white tracking-tight">
             Catálogo Digital JM Drums
           </h1>
@@ -224,6 +322,74 @@ export function CatalogPage() {
             </select>
           </div>
         </div>
+
+        {(attributeFilterOptions.materials.length > 0 ||
+          attributeFilterOptions.colors.length > 0 ||
+          attributeFilterOptions.conservations.length > 0 ||
+          attributeFilterOptions.periods.length > 0) && (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-zinc-800/70">
+            <div>
+              <select
+                aria-label="Filtrar por material dos cascos"
+                value={selectedMaterial}
+                onChange={(e) => setSelectedMaterial(e.target.value)}
+                className="w-full px-3 py-1.5 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 focus:border-red-500 outline-none"
+              >
+                <option value="Todos">Todos materiais</option>
+                {attributeFilterOptions.materials.map((m) => (
+                  <option key={m} value={m}>
+                    Material: {m}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <select
+                aria-label="Filtrar por cor"
+                value={selectedColor}
+                onChange={(e) => setSelectedColor(e.target.value)}
+                className="w-full px-3 py-1.5 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 focus:border-red-500 outline-none"
+              >
+                <option value="Todas">Todas cores</option>
+                {attributeFilterOptions.colors.map((c) => (
+                  <option key={c} value={c}>
+                    Cor: {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <select
+                aria-label="Filtrar por conservação"
+                value={selectedConservation}
+                onChange={(e) => setSelectedConservation(e.target.value)}
+                className="w-full px-3 py-1.5 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 focus:border-red-500 outline-none"
+              >
+                <option value="Qualquer">Qualquer conservação</option>
+                {attributeFilterOptions.conservations.map((cs) => (
+                  <option key={cs} value={cs}>
+                    Conservação: {cs}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <select
+                aria-label="Filtrar por período"
+                value={selectedPeriod}
+                onChange={(e) => setSelectedPeriod(e.target.value)}
+                className="w-full px-3 py-1.5 rounded-md bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 focus:border-red-500 outline-none"
+              >
+                <option value="Todos">Todos períodos</option>
+                {attributeFilterOptions.periods.map((per) => (
+                  <option key={per} value={per}>
+                    Período: {per}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-zinc-800/70">
           <div className="flex flex-wrap items-center gap-4">

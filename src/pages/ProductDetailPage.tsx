@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowLeft,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Heart,
   Maximize2,
   MessageCircle,
@@ -10,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatCurrencyBRL, ProductCard } from '@/src/components/ProductCard';
+import { ProductTechnicalSheet } from '@/src/components/ProductTechnicalSheet';
 import { QuoteModal } from '@/src/components/QuoteModal';
 import { ResilientImage } from '@/src/components/ResilientImage';
 import { useAuth } from '@/src/contexts/AuthContext';
@@ -190,7 +194,9 @@ export function ProductDetailPage() {
               src={activeImg}
               alt={product.name}
               fallbackTitle={product.name}
-              className="w-full h-full object-cover"
+              className={`w-full h-full object-cover ${
+                activeImg?.includes('Screenshot_') ? 'object-[50%_45%]' : ''
+              }`}
             />
             {activeImg && (
               <button
@@ -203,7 +209,18 @@ export function ProductDetailPage() {
                 Ampliar
               </button>
             )}
+            {product.imageMetadata?.[activeImgIdx]?.componentTag && (
+              <div className="absolute bottom-3 left-3 px-3 py-1.5 rounded-md bg-zinc-950/85 border border-zinc-800 text-xs text-zinc-200 max-w-[65%] truncate">
+                {product.imageMetadata[activeImgIdx].componentTag}
+              </div>
+            )}
           </div>
+
+          {product.imageMetadata?.[activeImgIdx]?.visualNotes && (
+            <p className="text-xs text-zinc-400 px-1">
+              {product.imageMetadata[activeImgIdx].visualNotes}
+            </p>
+          )}
 
           {product.imageUrls.length > 1 && (
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5">
@@ -212,6 +229,7 @@ export function ProductDetailPage() {
                   key={`${url}-${idx}`}
                   type="button"
                   onClick={() => setActiveImgIdx(idx)}
+                  title={product.imageMetadata?.[idx]?.componentTag || `Foto ${idx + 1}`}
                   className={`aspect-[4/3] rounded-md overflow-hidden border transition-colors ${
                     activeImgIdx === idx
                       ? 'border-red-600'
@@ -220,8 +238,10 @@ export function ProductDetailPage() {
                 >
                   <ResilientImage
                     src={url}
-                    alt={`${product.name} - foto ${idx + 1}`}
-                    className="w-full h-full object-cover"
+                    alt={`${product.name} - ${product.imageMetadata?.[idx]?.componentTag || `foto ${idx + 1}`}`}
+                    className={`w-full h-full object-cover ${
+                      url.includes('Screenshot_') ? 'object-[50%_45%]' : ''
+                    }`}
                   />
                 </button>
               ))}
@@ -251,60 +271,74 @@ export function ProductDetailPage() {
             <p className="text-sm text-zinc-400">Modelo: {product.model}</p>
           </div>
 
-          <div className="py-4 border-y border-zinc-800 flex items-baseline justify-between gap-4">
-            <div className="tabular-nums">
-              {product.showPrice && product.price > 0 ? (
-                <p className="font-mono text-2xl font-bold text-white">
-                  {formatCurrencyBRL(product.price)}
-                </p>
-              ) : (
-                <p className="text-base font-semibold text-zinc-200">
-                  Preço sob consulta
-                </p>
-              )}
+          <div className="py-4 border-y border-zinc-800 space-y-2">
+            <div className="flex items-baseline justify-between gap-4">
+              <div className="tabular-nums">
+                {product.showPrice && product.price > 0 ? (
+                  product.promotionalPrice &&
+                  product.promotionalPrice > 0 &&
+                  product.promotionalPrice < product.price ? (
+                    <div className="space-y-0.5">
+                      <p className="font-mono text-2xl font-bold text-white">
+                        {formatCurrencyBRL(product.promotionalPrice)}
+                      </p>
+                      <p className="text-xs text-zinc-500 line-through font-mono">
+                        De {formatCurrencyBRL(product.price)}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="font-mono text-2xl font-bold text-white">
+                      {formatCurrencyBRL(product.price)}
+                    </p>
+                  )
+                ) : (
+                  <p className="text-base font-semibold text-zinc-200">
+                    Valor sob consulta
+                  </p>
+                )}
+              </div>
+              <span
+                className={`text-xs font-semibold ${
+                  product.commercialStatus === 'Reservado'
+                    ? 'text-amber-400'
+                    : product.commercialStatus === 'Vendido' || !product.available
+                      ? 'text-zinc-500'
+                      : 'text-emerald-400'
+                }`}
+              >
+                {product.commercialStatus === 'Reservado'
+                  ? 'Reservado'
+                  : product.commercialStatus === 'Vendido'
+                    ? 'Vendido'
+                    : product.available
+                      ? 'Disponível no showroom'
+                      : 'Indisponível no momento'}
+              </span>
             </div>
-            <span
-              className={`text-xs font-semibold ${
-                product.available ? 'text-emerald-400' : 'text-zinc-500'
-              }`}
-            >
-              {product.available ? 'Disponível no showroom' : 'Indisponível no momento'}
-            </span>
+            {product.paymentConditions && (
+              <p className="text-xs text-zinc-400">
+                Condições de pagamento: {product.paymentConditions}
+              </p>
+            )}
           </div>
 
-          <div className="space-y-3 text-sm text-zinc-300 leading-relaxed">
+          {product.importantNotes && (
+            <div className="p-3.5 rounded-lg border border-amber-700/70 bg-amber-950/30 flex items-start gap-2.5 text-xs text-amber-200">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <p className="font-semibold text-amber-100">Observação importante</p>
+                <p className="leading-relaxed">{product.importantNotes}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Descrição comercial curta, separada da ficha técnica */}
+          <div className="space-y-1.5 text-sm text-zinc-300 leading-relaxed">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
+              Sobre o instrumento
+            </h2>
             <p>{product.description}</p>
-            {product.specs && (
-              <div className="pt-2">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">
-                  Especificações técnicas
-                </h2>
-                <p className="text-xs text-zinc-300 leading-relaxed font-mono">
-                  {product.specs}
-                </p>
-              </div>
-            )}
           </div>
-
-          {/* Transparent Vintage / Used Info */}
-          <dl className="grid grid-cols-2 gap-3 text-xs pt-2 border-t border-zinc-800/80">
-            <div>
-              <dt className="text-zinc-500">Conservação</dt>
-              <dd className="text-zinc-200 font-medium mt-0.5">{product.condition}</dd>
-            </div>
-            <div>
-              <dt className="text-zinc-500">Ano de fabricação</dt>
-              <dd className="text-zinc-200 font-medium mt-0.5 tabular-nums">
-                {product.yearKnown && product.year ? product.year : 'Não informado / Desconhecido'}
-              </dd>
-            </div>
-            {product.usageMarks && (
-              <div className="col-span-2">
-                <dt className="text-zinc-500">Marcas de uso e observações</dt>
-                <dd className="text-zinc-300 mt-0.5 leading-relaxed">{product.usageMarks}</dd>
-              </div>
-            )}
-          </dl>
 
           <div className="flex flex-col gap-3 pt-2">
             <a
@@ -329,6 +363,9 @@ export function ProductDetailPage() {
         </div>
       </div>
 
+      {/* Novo Padrão Visual Oficial das Fichas Técnicas */}
+      <ProductTechnicalSheet product={product} />
+
       {/* Related Products */}
       {related.length > 0 && (
         <section className="space-y-6 pt-6 border-t border-zinc-800/80">
@@ -347,22 +384,67 @@ export function ProductDetailPage() {
       {zoomOpen && activeImg && (
         <div
           onClick={() => setZoomOpen(false)}
-          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4"
         >
           <button
             type="button"
             onClick={() => setZoomOpen(false)}
             aria-label="Fechar ampliação"
-            className="absolute top-4 right-4 p-2.5 rounded-md bg-zinc-900 border border-zinc-700 text-white"
+            className="absolute top-4 right-4 p-2.5 rounded-md bg-zinc-900 border border-zinc-700 text-white hover:bg-zinc-800"
           >
             <X className="w-5 h-5" />
           </button>
-          <img
-            src={activeImg}
-            alt={product.name}
-            className="max-w-full max-h-[88vh] object-contain rounded-lg"
-            referrerPolicy="no-referrer"
-          />
+
+          {product.imageUrls.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Foto anterior"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveImgIdx((prev) =>
+                    prev === 0 ? product.imageUrls.length - 1 : prev - 1,
+                  );
+                }}
+                className="absolute left-4 top-1/2 -translate-y-1/2 p-2.5 rounded-md bg-zinc-900/90 border border-zinc-700 text-white hover:bg-zinc-800"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Próxima foto"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveImgIdx((prev) =>
+                    prev === product.imageUrls.length - 1 ? 0 : prev + 1,
+                  );
+                }}
+                className="absolute right-4 top-1/2 -translate-y-1/2 p-2.5 rounded-md bg-zinc-900/90 border border-zinc-700 text-white hover:bg-zinc-800"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </>
+          )}
+
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-[90vh] flex flex-col items-center gap-3"
+          >
+            <img
+              src={activeImg}
+              alt={product.name}
+              className="max-w-full max-h-[82vh] object-contain rounded-lg"
+              referrerPolicy="no-referrer"
+            />
+            <div className="text-xs text-zinc-300 text-center">
+              <span className="font-mono text-zinc-400">
+                Foto {activeImgIdx + 1} de {product.imageUrls.length}
+              </span>
+              {product.imageMetadata?.[activeImgIdx]?.componentTag && (
+                <span> · {product.imageMetadata[activeImgIdx].componentTag}</span>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
